@@ -42,8 +42,6 @@ export default function ServicesIndex() {
     const gridRef = useRef<HTMLUListElement>(null);
 
     const categories = useServiceCategories();
-    // Seluruh layanan aktif: hanya untuk hitungan per kategori dan ringkasan hero. Daftar yang tampil tetap
-    // diminta ke server dengan filter kategori dan pencarian.
     const catalog = useServices({ per_page: 100 });
     const services = useServices({
         category_id: category === ALL ? undefined : category,
