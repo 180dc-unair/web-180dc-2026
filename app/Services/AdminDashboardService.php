@@ -15,8 +15,7 @@ class AdminDashboardService
 {
     public function __construct(
         private readonly int $cacheTtlSeconds = 60,
-    ) {
-    }
+    ) {}
 
     /** @return array<string, mixed> */
     public function summary(): array
@@ -24,8 +23,20 @@ class AdminDashboardService
         return Cache::remember(
             'admin:dashboard:summary',
             now()->addSeconds($this->cacheTtlSeconds),
-            fn () => $this->buildSummary(),
+            fn () => $this->toPlainArray($this->buildSummary()),
         );
+    }
+
+    /**
+     * Cache hanya boleh berisi skalar dan array. `cache.serializable_classes` bernilai false, jadi
+     * Eloquent Collection yang ikut tersimpan akan kembali sebagai __PHP_Incomplete_Class saat cache hit.
+     *
+     * @param  array<string, mixed>  $summary
+     * @return array<string, mixed>
+     */
+    private function toPlainArray(array $summary): array
+    {
+        return json_decode(json_encode($summary, JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR);
     }
 
     public function flush(): void

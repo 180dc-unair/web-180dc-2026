@@ -1,4 +1,4 @@
-import { getAdminData, sendAdminData } from '@/lib/admin-api';
+import { getAdminData, getAdminList, sendAdminData } from '@/lib/admin-api';
 
 export type AdminOrderItem = {
     id: string;
@@ -64,7 +64,7 @@ export const ordersService = {
         if (params?.per_page) query.set('per_page', String(params.per_page));
         if (params?.page) query.set('page', String(params.page));
         const qs = query.size > 0 ? `?${query.toString()}` : '';
-        return getAdminData<AdminOrderListPayload>(`/api/admin/orders${qs}`);
+        return getAdminList<AdminOrder>(`/api/admin/orders${qs}`);
     },
 
     show(orderId: string): Promise<AdminOrder> {

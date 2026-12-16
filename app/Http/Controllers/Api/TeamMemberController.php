@@ -21,7 +21,7 @@ class TeamMemberController extends Controller
     {
         $isAdmin = $request->user()?->role === 'admin';
 
-        $filters = $request->only(['search', 'is_active', 'sort', 'direction', 'per_page', 'page']);
+        $filters = $request->only(['search', 'is_active', 'level_id', 'level_slug', 'department', 'sort', 'direction', 'per_page', 'page']);
 
         $paginator = $this->teamMemberService->paginate($filters, $isAdmin);
 

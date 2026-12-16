@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { ALL_FILTER_OPTION } from '@/contants/public/filters';
 import { PRODUCT_SORT_OPTIONS, PRODUCT_TYPE_OPTIONS, PRODUCTS_PER_PAGE, STORE_HERO } from '@/contants/public/store';
 import { useProductCategories, useProducts } from '@/hooks/public/useProducts';
+import { useStaggerIn } from '@/hooks/public/useStaggerIn';
 import { useQueryParams } from '@/hooks/public/useQueryParams';
 import { paginate } from '@/lib/pagination';
 import type { Product } from '@/types/public';
@@ -68,6 +69,8 @@ export default function StoreIndex() {
     const totalPages = Math.max(1, Math.ceil(products.length / PRODUCTS_PER_PAGE));
     const currentPage = Math.min(Math.max(Number(filters.page) || 1, 1), totalPages);
     const visibleProducts = paginate(products, currentPage, PRODUCTS_PER_PAGE);
+    const gridRef = useRef<HTMLDivElement>(null);
+    useStaggerIn(gridRef, visibleProducts.map((product) => product.id).join(','));
 
     const changePage = (page: number) => {
         setFilters({ page: String(page) });
@@ -137,7 +140,7 @@ export default function StoreIndex() {
 
                 {visibleProducts.length > 0 && (
                     <>
-                        <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        <div ref={gridRef} className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-4">
                             {visibleProducts.map((product) => (
                                 <ProductCard key={product.id} product={product} />
                             ))}

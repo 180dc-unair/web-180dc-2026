@@ -1,22 +1,19 @@
+import { ApiError } from '@/lib/api-error';
 import type { ApiEnvelope, MediaAsset, MediaPurpose } from '@/types/admin';
 
-export class ApiError extends Error {
-    status: number;
-    errors: Record<string, string[]>;
-
-    constructor(message: string, status: number, errors: Record<string, string[]> = {}) {
-        super(message);
-        this.name = 'ApiError';
-        this.status = status;
-        this.errors = errors;
-    }
-}
+export { ApiError };
 
 function csrfToken(): string {
     return document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content ?? '';
 }
 
-export async function adminRequest<T>(url: string, options: RequestInit = {}): Promise<T> {
+type RawPayload<E> = (Partial<E> & { errors?: Record<string, string[]> }) | null;
+
+/**
+ * Menjalankan request admin dan mengembalikan payload JSON utuh (envelope), termasuk `meta`.
+ * Mengembalikan `undefined` untuk 204.
+ */
+async function adminRequestRaw<E>(url: string, options: RequestInit = {}): Promise<RawPayload<E> | undefined> {
     const headers = new Headers(options.headers);
     headers.set('Accept', 'application/json');
 
@@ -35,12 +32,10 @@ export async function adminRequest<T>(url: string, options: RequestInit = {}): P
     });
 
     if (response.status === 204) {
-        return undefined as T;
+        return undefined;
     }
 
-    const payload = (await response.json().catch(() => null)) as
-        | (Partial<ApiEnvelope<T>> & { errors?: Record<string, string[]> })
-        | null;
+    const payload = (await response.json().catch(() => null)) as (RawPayload<E> & { message?: string }) | null;
 
     if (!response.ok) {
         throw new ApiError(
@@ -50,7 +45,43 @@ export async function adminRequest<T>(url: string, options: RequestInit = {}): P
         );
     }
 
-    return (payload?.data ?? payload) as T;
+    return payload;
+}
+
+export async function adminRequest<T>(url: string, options: RequestInit = {}): Promise<T> {
+    const payload = await adminRequestRaw<ApiEnvelope<T>>(url, options);
+
+    if (payload === undefined) {
+        return undefined as T;
+    }
+
+    return ((payload as Partial<ApiEnvelope<T>> | null)?.data ?? payload) as T;
+}
+
+export type AdminListMeta = {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+};
+
+export type AdminList<T> = {
+    items: T[];
+    meta: AdminListMeta;
+};
+
+/**
+ * Endpoint daftar backend membalas `{ data: [...], meta: {...} }`. `adminRequest` hanya
+ * mengembalikan `data`, sehingga `meta` (pagination) hilang; fungsi ini mempertahankannya.
+ */
+export async function getAdminList<T>(url: string): Promise<AdminList<T>> {
+    const payload = await adminRequestRaw<{ data: T[]; meta: AdminListMeta }>(url);
+    const items = Array.isArray(payload?.data) ? payload.data : [];
+
+    return {
+        items,
+        meta: payload?.meta ?? { current_page: 1, last_page: 1, per_page: items.length, total: items.length },
+    };
 }
 
 export function getAdminData<T>(url: string): Promise<T> {

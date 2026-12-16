@@ -1,0 +1,26 @@
+# Rahasia dan artefak lokal: tidak boleh ikut terunggah ke Vercel.
+.env
+.env.*
+!.env.example
+.git
+.playwright-mcp
+.claude
+.codex
+.cursor
+
+# Dibangun ulang di dalam image (Dockerfile.vercel).
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+
+# Tidak dibutuhkan di runtime.
+tests
+docs
+storage/logs
+storage/framework/cache/data
+storage/framework/sessions
+storage/framework/views
+database/database.sqlite
+*.log

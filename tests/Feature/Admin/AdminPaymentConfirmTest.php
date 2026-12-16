@@ -70,7 +70,7 @@ class AdminPaymentConfirmTest extends TestCase
         if ($withProof) {
             $proofId = MediaAsset::query()->create([
                 'file_id' => 'proof-'.Str::random(8),
-                'url' => 'https://ik.imagekit.io/180dc/proof.jpg',
+                'url' => 'https://testapp123.ufs.sh/f/proof',
             ])->id;
         }
 
@@ -82,6 +82,7 @@ class AdminPaymentConfirmTest extends TestCase
             'status' => 'pending',
             'amount' => 100000,
             'proof_media_id' => $proofId,
+            'expired_at' => now()->addHours(24),
         ]);
     }
 

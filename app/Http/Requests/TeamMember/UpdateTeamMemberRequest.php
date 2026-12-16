@@ -37,6 +37,10 @@ class UpdateTeamMemberRequest extends FormRequest
             'linkedin_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
             'instagram_url' => ['sometimes', 'nullable', 'url', 'max:2048'],
             'bio' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'level_id' => ['sometimes', 'nullable', 'uuid', 'exists:team_levels,id'],
+            'position' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'department' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'sort_order' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'is_active' => ['sometimes', 'nullable', 'boolean'],
         ];
     }

@@ -10,7 +10,6 @@ const heroTones = {
 };
 
 type PageHeroProps = {
-    eyebrow: string;
     title: string;
     tagline: string;
     description: string;
@@ -31,7 +30,7 @@ function HeroDecoration({ image }: { image: HeroImage }) {
     );
 }
 
-export function PageHero({ eyebrow, title, tagline, description, decoration, illustration, tone = 'primary' }: PageHeroProps) {
+export function PageHero({ title, tagline, description, decoration, illustration, tone = 'primary' }: PageHeroProps) {
     return (
         <section className={cn('relative overflow-hidden', heroTones[tone].background)}>
             <GrainOverlay />
@@ -40,9 +39,6 @@ export function PageHero({ eyebrow, title, tagline, description, decoration, ill
                 <HeroDecoration image={illustration} />
 
                 <div className="relative flex max-w-165 flex-col items-start gap-4.5 text-white">
-                    <span className="rounded border-[1.5px] border-white/60 px-4 py-1.75 text-xs leading-4 font-bold tracking-[2px] uppercase">
-                        {eyebrow}
-                    </span>
                     <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[56px] lg:leading-16">{title}</h1>
                     <p className={cn('font-accent text-2xl leading-10 font-bold sm:text-[34px]', heroTones[tone].tagline)}>
                         {tagline}

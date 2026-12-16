@@ -21,10 +21,10 @@ class EventRepository implements EventRepositoryInterface
             ->when(! $includeInactive && ! isset($filters['status']), fn ($q) => $q->where('status', 'active'))
             ->when($filters['search'] ?? null, function ($q, $search) {
                 $q->where(function ($qq) use ($search) {
-                    $qq->where('title', 'like', "%{$search}%")
-                        ->orWhere('slug', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%")
-                        ->orWhere('location', 'like', "%{$search}%");
+                    $qq->whereLike('title', "%{$search}%")
+                        ->orWhereLike('slug', "%{$search}%")
+                        ->orWhereLike('description', "%{$search}%")
+                        ->orWhereLike('location', "%{$search}%");
                 });
             })
             ->when($filters['category_id'] ?? null, fn ($q, $cat) => $q->where('category_id', $cat))

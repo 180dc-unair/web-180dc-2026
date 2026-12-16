@@ -17,6 +17,7 @@ class AdminPageController extends Controller
         'articles' => 'Artikel',
         'article-categories' => 'Kategori Artikel',
         'team-members' => 'Tim',
+        'team-levels' => 'Jenjang Tim',
         'event-categories' => 'Kategori Event',
         'events' => 'Event',
         'users' => 'Pengguna',

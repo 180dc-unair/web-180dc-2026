@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use App\Repositories\Contracts\ProductRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 class ProductService
@@ -21,6 +22,12 @@ class ProductService
     public function getProducts(array $filters = [], bool $isAdmin = false): Collection
     {
         return $this->productRepository->allLatest($filters, $isAdmin);
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function paginateProducts(array $filters, bool $isAdmin, int $perPage): LengthAwarePaginator
+    {
+        return $this->productRepository->paginate($filters, $isAdmin, $perPage);
     }
 
     public function getProductBySlug(string $slug, bool $isAdmin = false): ?Product

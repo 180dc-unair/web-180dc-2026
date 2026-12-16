@@ -1,22 +1,23 @@
-import type { Dispatch, SetStateAction } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 type QuantityStepperProps = {
     value: number;
     max: number;
-    onChange: Dispatch<SetStateAction<number>>;
+    onChange: (value: number) => void;
+    disabled?: boolean;
+    label?: string;
 };
 
-export function QuantityStepper({ value, max, onChange }: QuantityStepperProps) {
+export function QuantityStepper({ value, max, onChange, disabled = false, label = 'jumlah' }: QuantityStepperProps) {
     return (
         <div className="flex h-11 shrink-0 items-center gap-1 rounded-sm border border-muted-foreground/25 px-1.5">
             <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Kurangi jumlah"
-                disabled={value <= 1}
-                onClick={() => onChange((current) => Math.max(current - 1, 1))}
+                aria-label={`Kurangi ${label}`}
+                disabled={disabled || value <= 1}
+                onClick={() => onChange(Math.min(Math.max(value - 1, 1), max))}
                 className="text-muted-foreground/85"
             >
                 <Minus />
@@ -27,9 +28,9 @@ export function QuantityStepper({ value, max, onChange }: QuantityStepperProps) 
             <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Tambah jumlah"
-                disabled={value >= max}
-                onClick={() => onChange((current) => Math.min(current + 1, max))}
+                aria-label={`Tambah ${label}`}
+                disabled={disabled || value >= max}
+                onClick={() => onChange(Math.min(value + 1, max))}
                 className="text-muted-foreground"
             >
                 <Plus />

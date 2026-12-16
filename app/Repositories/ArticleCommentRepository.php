@@ -30,11 +30,7 @@ class ArticleCommentRepository implements ArticleCommentRepositoryInterface
     {
         return ArticleComment::query()
             ->with(['user', 'article'])
-            ->when($search, fn ($query) => $query->where(
-                'content',
-                'like',
-                "%{$search}%",
-            ))
+            ->when($search, fn ($query) => $query->whereLike('content', "%{$search}%"))
             ->when($isApproved !== null, fn ($query) => $query->where('is_approved', $isApproved))
             ->latest()
             ->get();

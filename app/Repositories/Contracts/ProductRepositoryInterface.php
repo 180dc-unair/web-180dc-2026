@@ -3,6 +3,7 @@
 namespace App\Repositories\Contracts;
 
 use App\Models\Product;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 interface ProductRepositoryInterface
@@ -12,6 +13,9 @@ interface ProductRepositoryInterface
      * @return Collection<int, Product>
      */
     public function allLatest(array $filters = [], bool $includeInactive = false): Collection;
+
+    /** @param array<string, mixed> $filters */
+    public function paginate(array $filters, bool $includeInactive, int $perPage): LengthAwarePaginator;
 
     public function findBySlug(string $slug, bool $includeInactive = false): ?Product;
 
@@ -28,7 +32,7 @@ interface ProductRepositoryInterface
     public function toggleBoolean(Product $product, string $field): Product;
 
     /**
-     * @param array<int, string> $ids
+     * @param  array<int, string>  $ids
      * @return Collection<int, Product>
      */
     public function lockForSale(array $ids): Collection;

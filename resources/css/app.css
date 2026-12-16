@@ -166,3 +166,258 @@
     @apply font-sans;
     }
 }
+
+/* ==========================================================================
+   Motion & ornament primitives
+   Hanya memakai token warna yang sudah ada (--primary, --foreground, putih).
+   ========================================================================== */
+
+/* Border beranimasi: hairline statis + sorot (conic-gradient) yang berputar.
+   Pakai `ab` untuk selalu aktif, tambah `ab--hover` agar sorot muncul saat hover/fokus,
+   dan `ab--light` pada latar terang (sorot memakai --foreground, bukan putih). */
+@property --ab-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+@keyframes ab-spin {
+    to {
+        --ab-angle: 360deg;
+    }
+}
+
+.ab {
+    --ab-width: 2px;
+    --ab-speed: 6s;
+    --ab-c1: var(--primary);
+    --ab-c2: #fff;
+    --ab-hair: color-mix(in oklch, var(--primary) 34%, transparent);
+    position: relative;
+    isolation: isolate;
+}
+
+.ab--light {
+    --ab-c2: var(--foreground);
+    --ab-hair: color-mix(in oklch, var(--primary) 30%, transparent);
+}
+
+/* Sorot dan hairline hanya terlihat saat induk menyetel --ab-on: 1 (mis. header setelah scroll) */
+.ab--toggle::before,
+.ab--toggle::after {
+    opacity: var(--ab-on, 0);
+    transition: opacity 0.5s ease;
+}
+
+.ab--on-primary {
+    --ab-c1: color-mix(in oklch, white 35%, transparent);
+    --ab-c2: #fff;
+    --ab-hair: color-mix(in oklch, white 34%, transparent);
+}
+
+/* Dipicu oleh hover pada induk `.group` (mis. kartu tautan dengan gambar di dalamnya) */
+.ab--group::before {
+    opacity: 0;
+    animation-play-state: paused;
+    transition: opacity 0.35s ease;
+}
+
+.group:hover .ab--group::before,
+.group:focus-visible .ab--group::before {
+    opacity: 1;
+    animation-play-state: running;
+}
+
+.ab::before,
+.ab::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.ab::after {
+    z-index: 2;
+    border: 1px solid var(--ab-hair);
+    transition: border-color 0.35s ease;
+}
+
+.ab::before {
+    z-index: 3;
+    padding: var(--ab-width);
+    background: conic-gradient(
+        from var(--ab-angle),
+        transparent 0deg 225deg,
+        var(--ab-c1) 285deg,
+        var(--ab-c2) 335deg,
+        transparent 360deg
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+    animation: ab-spin var(--ab-speed) linear infinite;
+}
+
+.ab--hover::before {
+    opacity: 0;
+    animation-play-state: paused;
+    transition: opacity 0.35s ease;
+}
+
+.ab--hover:hover::before,
+.ab--hover:focus-within::before {
+    opacity: 1;
+    animation-play-state: running;
+}
+
+.ab--hover:hover::after,
+.ab--hover:focus-within::after {
+    border-color: color-mix(in oklch, var(--primary) 65%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ab::before {
+        animation: none;
+        --ab-angle: 300deg;
+    }
+
+    .ab--hover::before,
+    .ab--group::before {
+        opacity: 0;
+    }
+}
+
+/* Tekstur titik (halftone) dan pemudaran tepi */
+.bg-dots {
+    background-image: radial-gradient(color-mix(in oklch, white 16%, transparent) 1.3px, transparent 1.7px);
+    background-size: 22px 22px;
+}
+
+.bg-dots-dark {
+    background-image: radial-gradient(color-mix(in oklch, var(--foreground) 16%, transparent) 1.3px, transparent 1.7px);
+    background-size: 22px 22px;
+}
+
+.fade-bottom {
+    mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+
+.fade-sides {
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+
+.glow-text {
+    text-shadow:
+        0 0 30px color-mix(in oklch, var(--primary) 60%, transparent),
+        0 0 3px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+
+/* Label kecil bergaya monospace (eyebrow) */
+.eyebrow {
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+/* Ornamen mengambang dan berkelip */
+@keyframes ornament-float {
+    0%,
+    100% {
+        transform: translateY(0) rotate(var(--r, 0deg));
+    }
+    50% {
+        transform: translateY(-12px) rotate(calc(var(--r, 0deg) + 4deg));
+    }
+}
+
+@keyframes float-still {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes ornament-twinkle {
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(0.8) rotate(0deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.1) rotate(12deg);
+    }
+}
+
+.float {
+    animation: ornament-float var(--float-d, 7s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.float-still {
+    animation: float-still var(--float-d, 8s) ease-in-out var(--float-delay, 0s) infinite;
+}
+
+.twinkle {
+    animation: ornament-twinkle var(--tw-d, 3.4s) ease-in-out var(--tw-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .float,
+    .float-still,
+    .twinkle {
+        animation: none;
+    }
+}
+
+/* Indikator progres autoplay pada carousel */
+@keyframes carousel-progress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* Sorot radial yang mengikuti pointer pada kartu (--mx/--my disetel oleh usePointerGlow).
+   Lapisannya berada di bawah konten (z-index -1 dalam konteks `.ab`) dan hanya tampil saat hover. */
+.glow-follow {
+    --mx: 50%;
+    --my: 0%;
+    --glow: color-mix(in oklch, var(--primary) 16%, transparent);
+}
+
+.glow-follow.ab--on-primary {
+    --glow: color-mix(in oklch, white 22%, transparent);
+}
+
+.glow-layer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(280px circle at var(--mx) var(--my), var(--glow), transparent 70%);
+    transition: opacity 0.35s ease;
+}
+
+.glow-follow:hover > .glow-layer {
+    opacity: 1;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+    .glow-layer {
+        display: none;
+    }
+}

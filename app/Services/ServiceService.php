@@ -30,9 +30,9 @@ class ServiceService
         return $this->serviceRepository->paginate($filters, $includeAll);
     }
 
-    public function findBySlug(string $slug): ?Service
+    public function findBySlug(string $slug, bool $includeInactive = false): ?Service
     {
-        return $this->serviceRepository->findBySlug($slug);
+        return $this->serviceRepository->findBySlug($slug, $includeInactive);
     }
 
     /**

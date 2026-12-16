@@ -3,7 +3,6 @@ import rhombusCluster from '@/assets/hero/rhombus-cluster-articles.svg';
 import type { FilterOption, Shard } from '@/types/public';
 
 export const ARTICLES_HERO = {
-    eyebrow: 'Publication',
     title: 'Our Articles',
     tagline: 'sharpening the #180Way',
     description: 'Frameworks, case notes, and perspectives written by consultants of 180 Degrees Consulting Universitas Airlangga.',

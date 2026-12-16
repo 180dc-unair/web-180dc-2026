@@ -10,12 +10,20 @@ use App\Services\Payments\Contracts\PaymentGatewayInterface;
 
 class ManualGateway implements PaymentGatewayInterface
 {
-    public function createPayment(Order $order, Payment $payment, PaymentMethod $method): array
+    public function isAvailable(): bool
     {
         $instructions = config('services.payments.manual', []);
-        if (empty($instructions['bank']) || empty($instructions['account_number']) || empty($instructions['account_name'])) {
+
+        return ! empty($instructions['bank']) && ! empty($instructions['account_number']) && ! empty($instructions['account_name']);
+    }
+
+    public function createPayment(Order $order, Payment $payment, PaymentMethod $method): array
+    {
+        if (! $this->isAvailable()) {
             throw new GatewayException('Manual bank instructions are not configured.');
         }
+
+        $instructions = config('services.payments.manual', []);
 
         return [
             'gateway_reference' => 'MANUAL-'.$order->order_number.'-'.$payment->id,
@@ -24,7 +32,7 @@ class ManualGateway implements PaymentGatewayInterface
                 'bank' => $instructions['bank'],
                 'account_number' => $instructions['account_number'],
                 'account_name' => $instructions['account_name'],
-                'note' => 'Transfer sesuai total_amount. Sertakan order number di berita transfer.',
+                'note' => 'Transfer sesuai total pembayaran. Sertakan nomor pesanan di berita transfer.',
             ],
             'expired_at' => $payment->expired_at,
         ];

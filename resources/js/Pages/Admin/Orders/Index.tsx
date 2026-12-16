@@ -51,7 +51,7 @@ function errorMessage(error: unknown): string {
 
 export default function AdminOrders() {
     const [searchInput, setSearchInput] = useState('');
-    const [search] = useDebouncedValue(searchInput, 300);
+    const search = useDebouncedValue(searchInput, 300);
     const [status, setStatus] = useState('all');
     const [page, setPage] = useState(1);
     const [statusTarget, setStatusTarget] = useState<{ order: AdminOrder; next: 'completed' | 'cancelled' } | null>(null);

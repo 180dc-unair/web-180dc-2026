@@ -34,6 +34,10 @@ class StoreTeamMemberRequest extends FormRequest
             'linkedin_url' => ['nullable', 'url', 'max:2048'],
             'instagram_url' => ['nullable', 'url', 'max:2048'],
             'bio' => ['nullable', 'string', 'max:5000'],
+            'level_id' => ['nullable', 'uuid', 'exists:team_levels,id'],
+            'position' => ['nullable', 'string', 'max:255'],
+            'department' => ['nullable', 'string', 'max:120'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }

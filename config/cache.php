@@ -19,6 +19,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Rate Limiter Cache Store
+    |--------------------------------------------------------------------------
+    |
+    | Store khusus middleware throttle; kosong berarti memakai store default.
+    | Dengan driver `database`, hit pertama yang serentak pada MySQL dapat
+    | deadlock (insert ignore pada tabel cache) dan berujung 500. Gunakan
+    | `redis` di production. Driver `file` hanya aman jika web dan artisan
+    | berjalan sebagai user yang sama; bila tidak, file milik user lain
+    | gagal dibuka (Permission denied) dan request login berujung 500.
+    |
+    */
+
+    'limiter' => env('CACHE_LIMITER_STORE'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------
     |

@@ -22,7 +22,7 @@ export function FeaturedArticleCard({ article, variant = 'split' }: FeaturedArti
                 href={`/articles/${article.slug}`}
                 className="group flex flex-col gap-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-                <div className="relative aspect-video overflow-hidden rounded-xl bg-muted shadow-md">
+                <div className="ab ab--group relative aspect-video overflow-hidden rounded-xl bg-muted shadow-md">
                     {article.thumbnail && (
                         <img
                             src={article.thumbnail.url}

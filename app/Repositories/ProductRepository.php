@@ -4,6 +4,8 @@ namespace App\Repositories;
 
 use App\Models\Product;
 use App\Repositories\Contracts\ProductRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 class ProductRepository implements ProductRepositoryInterface
@@ -12,12 +14,16 @@ class ProductRepository implements ProductRepositoryInterface
      * @param  array<string, mixed>  $filters
      * @return Collection<int, Product>
      */
-    public function allLatest(array $filters = [], bool $includeInactive = false): Collection
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Product>
+     */
+    private function filtered(array $filters, bool $includeInactive): Builder
     {
         return Product::query()
             ->with(['category', 'image'])
             ->when(! $includeInactive, fn ($q) => $q->where('status', 'active'))
-            ->when($filters['search'] ?? null, fn ($q, $search) => $q->where('title', 'like', "%{$search}%"))
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->whereLike('title', "%{$search}%"))
             ->when($filters['category_id'] ?? null, fn ($q, $categoryId) => $q->where('category_id', $categoryId))
             ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
@@ -31,7 +37,18 @@ class ProductRepository implements ProductRepositoryInterface
                     $q->orderBy($sortBy, $direction);
                 }
             }, fn ($q) => $q->latest())
-            ->get();
+            // Penentu urutan stabil agar paginasi tidak menduplikasi atau melewatkan produk dengan waktu sama.
+            ->orderBy('id');
+    }
+
+    public function allLatest(array $filters = [], bool $includeInactive = false): Collection
+    {
+        return $this->filtered($filters, $includeInactive)->get();
+    }
+
+    public function paginate(array $filters, bool $includeInactive, int $perPage): LengthAwarePaginator
+    {
+        return $this->filtered($filters, $includeInactive)->paginate($perPage);
     }
 
     public function findBySlug(string $slug, bool $includeInactive = false): ?Product
@@ -82,7 +99,7 @@ class ProductRepository implements ProductRepositoryInterface
     }
 
     /**
-     * @param array<int, string> $ids
+     * @param  array<int, string>  $ids
      * @return Collection<int, Product>
      */
     public function lockForSale(array $ids): Collection

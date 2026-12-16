@@ -25,9 +25,9 @@ class ClientService
     }
 
     /** @param array<string, mixed> $filters */
-    public function paginate(array $filters = [], bool $includeAll = false): LengthAwarePaginator
+    public function paginate(array $filters = []): LengthAwarePaginator
     {
-        return $this->clientRepository->paginate($filters, $includeAll);
+        return $this->clientRepository->paginate($filters);
     }
 
     public function findBySlug(string $slug): ?Client

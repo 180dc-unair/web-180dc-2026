@@ -8,3 +8,12 @@ export function useClients(perPage: number) {
         staleTime: 1000 * 60 * 5,
     });
 }
+
+/** Klien beserta `meta.total` dari server. */
+export function useClientList(perPage: number) {
+    return useQuery({
+        queryKey: ['clients', 'list-meta', perPage],
+        queryFn: () => clientService.listWithMeta(perPage),
+        staleTime: 1000 * 60 * 5,
+    });
+}

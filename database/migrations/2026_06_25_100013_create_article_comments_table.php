@@ -9,7 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('article_comments', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            // PK harus dideklarasikan eksplisit sebelum FK self-reference `parent_id`; modifier ->primary() baru dijalankan
+            // setelah semua perintah FK, dan PostgreSQL menolak FK ke kolom yang belum punya constraint unik.
+            $table->uuid('id');
+            $table->primary('id');
             $table->foreignUuid('article_id')->constrained('articles')->onDelete('cascade');
             $table->foreignUuid('user_id')->nullable()->constrained('users')->onDelete('cascade');
             $table->foreignUuid('parent_id')->nullable()->constrained('article_comments')->onDelete('cascade');

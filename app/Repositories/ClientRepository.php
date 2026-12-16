@@ -22,12 +22,11 @@ class ClientRepository implements ClientRepositoryInterface
     }
 
     /** @param array<string, mixed> $filters */
-    public function paginate(array $filters = [], bool $includeAll = false): LengthAwarePaginator
+    public function paginate(array $filters = []): LengthAwarePaginator
     {
         return Client::query()
             ->with(['logo'])
-            ->when(! $includeAll, fn ($q) => $q->where('is_active', true))
-            ->when($filters['search'] ?? null, fn ($q, $search) => $q->where('name', 'like', "%{$search}%"))
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->whereLike('name', "%{$search}%"))
             ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
             ->when(isset($filters['is_featured']), fn ($q) => $q->where('is_featured', filter_var($filters['is_featured'], FILTER_VALIDATE_BOOLEAN)))
             ->when(($filters['sort'] ?? null) === 'name', fn ($q) => $q->orderBy('name', $filters['direction'] ?? 'asc'))

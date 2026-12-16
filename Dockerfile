@@ -10,7 +10,8 @@ RUN apt-get update && apt-get install -y \
     curl \
     unzip \
     zip \
-    default-mysql-client \
+    postgresql-client \
+    libpq-dev \
     libzip-dev \
     libpng-dev \
     libonig-dev \
@@ -27,7 +28,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
 
 RUN docker-php-ext-install \
     pdo \
-    pdo_mysql \
+    pdo_pgsql \
     mbstring \
     zip \
     exif \

@@ -20,8 +20,8 @@ class EventCategoryRepository implements EventCategoryRepositoryInterface
         return EventCategory::query()
             ->withCount(['events'])
             ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(function ($qq) use ($search) {
-                $qq->where('name', 'like', "%{$search}%")
-                    ->orWhere('slug', 'like', "%{$search}%");
+                $qq->whereLike('name', "%{$search}%")
+                    ->orWhereLike('slug', "%{$search}%");
             }))
             ->when($filters['sort'] ?? null, function ($q, $sort) use ($filters) {
                 $direction = ($filters['direction'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
@@ -41,7 +41,7 @@ class EventCategoryRepository implements EventCategoryRepositoryInterface
     {
         return EventCategory::query()
             ->withCount(['events'])
-            ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->when($search, fn ($q) => $q->whereLike('name', "%{$search}%"))
             ->orderBy('name')
             ->get();
     }

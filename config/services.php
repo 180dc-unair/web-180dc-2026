@@ -35,12 +35,9 @@ return [
         ],
     ],
 
-    'imagekit' => [
-        'public_key' => env('IMAGEKIT_PUBLIC_KEY'),
-        'private_key' => env('IMAGEKIT_PRIVATE_KEY'),
-        'upload_url' => env('IMAGEKIT_UPLOAD_URL', 'https://upload.imagekit.io/api/v1/files/upload'),
-        'folder' => env('IMAGEKIT_FOLDER', '/180dc'),
-        'allowed_url_hosts' => array_filter(explode(',', (string) env('IMAGEKIT_ALLOWED_URL_HOSTS', 'ik.imagekit.io,media.imagekit.io'))),
+    'uploadthing' => [
+        'token' => env('UPLOADTHING_TOKEN'),
+        'allowed_url_hosts' => array_filter(array_map('trim', explode(',', (string) env('UPLOADTHING_ALLOWED_URL_HOSTS', '')))),
     ],
 
     'midtrans' => [

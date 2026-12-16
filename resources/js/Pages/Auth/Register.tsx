@@ -116,7 +116,7 @@ export default function Register() {
         registerUser.mutate(
             { name, username, email, password, password_confirmation },
             {
-                onSuccess: () => router.visit('/login'),
+                onSuccess: () => router.visit(`/login${window.location.search}`),
                 onError: (error) => setError('root', { type: 'server', message: error.message }),
             },
         );

@@ -11,7 +11,7 @@ class ServiceCategoryRepository implements ServiceCategoryRepositoryInterface
     public function allLatest(?string $search = null): Collection
     {
         return ServiceCategory::query()
-            ->when($search, fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when($search, fn ($query) => $query->whereLike('name', "%{$search}%"))
             ->orderBy('sort_order')
             ->latest()
             ->get();

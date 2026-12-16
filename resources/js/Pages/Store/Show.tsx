@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { Link } from '@inertiajs/react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, router } from '@inertiajs/react';
+import { LoaderCircle, ShoppingCart } from 'lucide-react';
 import { CategoryBadge } from '@/components/public/CategoryBadge';
 import { EmptyState } from '@/components/public/EmptyState';
 import { Container } from '@/components/public/layout/Container';
@@ -12,16 +13,18 @@ import { ProductSpecCard } from '@/components/public/store/ProductSpecCard';
 import { QuantityStepper } from '@/components/public/store/QuantityStepper';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SIGN_IN_LINK } from '@/contants/public/navigation';
 import {
     MAX_ORDER_QUANTITY,
     PRODUCT_DETAIL_COPY,
     PRODUCT_PURCHASE_NOTES,
     RELATED_PRODUCTS_LIMIT,
 } from '@/contants/public/store';
+import { useAddToCart } from '@/hooks/public/useCart';
 import { useProduct, useProducts } from '@/hooks/public/useProducts';
+import { useSession } from '@/hooks/public/useSession';
 import { formatPrice } from '@/lib/format';
 import { sanitizeHtml } from '@/lib/html';
+import { consumePendingPurchase, savePendingPurchase } from '@/lib/pending-purchase';
 import { pickRelated } from '@/lib/related';
 import { cn } from '@/lib/utils';
 import type { Product } from '@/types/public';
@@ -58,7 +61,60 @@ function ProductDetailSkeleton() {
 
 function PurchaseActions({ product }: { product: Product }) {
     const [quantity, setQuantity] = useState(1);
+    const [added, setAdded] = useState(false);
+    const { isAuthenticated } = useSession();
+    const { mutate: addToCart, isPending, error, reset } = useAddToCart();
     const maxQuantity = getMaxQuantity(product);
+
+    const purchase = (action: 'cart' | 'buy', amount: number) => {
+        setAdded(false);
+        addToCart(
+            { productId: product.id, quantity: amount },
+            {
+                onSuccess: () => {
+                    if (action === 'buy') {
+                        router.visit('/checkout');
+                    } else {
+                        setAdded(true);
+                    }
+                },
+            },
+        );
+    };
+
+    // Tamu yang menekan beli diarahkan ke login; setelah kembali, niat pembelian dilanjutkan sekali.
+    // Dijalankan lewat timer agar mutasi tidak dimulai di antara mount dan remount simulasi StrictMode:
+    // di sana TanStack Query melepas observer dari mutasi yang berjalan, sehingga isPending terkunci
+    // dan callback onSuccess tidak pernah dipanggil. Niat baru dikonsumsi saat timer benar-benar jalan.
+    useEffect(() => {
+        if (!isAuthenticated) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            const pending = consumePendingPurchase(product.id);
+
+            if (pending) {
+                const amount = Math.max(1, Math.min(pending.quantity, getMaxQuantity(product)));
+                setQuantity(amount);
+                purchase(pending.action, amount);
+            }
+        }, 0);
+
+        return () => window.clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isAuthenticated, product.id]);
+
+    const choose = (action: 'cart' | 'buy') => {
+        if (!isAuthenticated) {
+            savePendingPurchase({ productId: product.id, quantity, action });
+            router.visit(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
+
+            return;
+        }
+
+        purchase(action, quantity);
+    };
 
     if (maxQuantity < 1) {
         return (
@@ -69,11 +125,54 @@ function PurchaseActions({ product }: { product: Product }) {
     }
 
     return (
-        <div className="flex w-full items-center gap-3 py-2">
-            <QuantityStepper value={quantity} max={maxQuantity} onChange={setQuantity} />
-            <Link href={SIGN_IN_LINK.href} className={cn(buttonVariants(), buyButtonClassName)}>
-                {PRODUCT_DETAIL_COPY.buy}
-            </Link>
+        <div className="flex w-full flex-col gap-3 py-2">
+            <div className="flex flex-wrap items-center gap-3">
+                <QuantityStepper
+                    value={quantity}
+                    max={maxQuantity}
+                    disabled={isPending}
+                    onChange={(next) => {
+                        reset();
+                        setAdded(false);
+                        setQuantity(next);
+                    }}
+                />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+                <Button
+                    variant="outline"
+                    disabled={isPending}
+                    onClick={() => choose('cart')}
+                    className="h-14 gap-2 rounded-sm border-primary px-6 text-base font-bold whitespace-nowrap text-primary transition-transform active:scale-[0.98] motion-reduce:transition-none"
+                >
+                    {isPending ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <ShoppingCart className="size-4" aria-hidden="true" />}
+                    {PRODUCT_DETAIL_COPY.addToCart}
+                </Button>
+                <Button
+                    disabled={isPending}
+                    onClick={() => choose('buy')}
+                    className={cn(buyButtonClassName, 'flex-none px-6 transition-transform active:scale-[0.98] motion-reduce:transition-none')}
+                >
+                    {PRODUCT_DETAIL_COPY.buy}
+                </Button>
+            </div>
+
+            <div aria-live="polite" className="min-h-5 text-sm">
+                {added && (
+                    <p className="font-semibold text-accent-foreground">
+                        Ditambahkan ke keranjang.{' '}
+                        <Link href="/cart" className="underline underline-offset-2">
+                            Lihat keranjang
+                        </Link>
+                    </p>
+                )}
+                {error && (
+                    <p role="alert" className="font-medium text-destructive">
+                        {error.message}
+                    </p>
+                )}
+            </div>
         </div>
     );
 }

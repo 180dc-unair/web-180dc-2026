@@ -312,12 +312,11 @@ class PaymentApiTest extends TestCase
 
     public function test_owner_can_upload_manual_payment_proof_once(): void
     {
-        config()->set('services.imagekit.private_key', 'test-private-key');
-        config()->set('services.imagekit.upload_url', 'https://upload.imagekit.io/api/v1/files/upload');
+        $this->useUploadThingToken();
         Http::fake([
-            'https://upload.imagekit.io/*' => Http::response([
-                'fileId' => 'payment-proof-123',
-                'url' => 'https://ik.imagekit.io/example/payment-proof.jpg',
+            'https://sea1.ingest.uploadthing.com/*' => Http::response([
+                'ufsUrl' => 'https://testapp123.ufs.sh/f/payment-proof',
+                'url' => 'https://utfs.io/f/payment-proof',
             ]),
         ]);
 
@@ -341,13 +340,12 @@ class PaymentApiTest extends TestCase
         ], ['Accept' => 'application/json']);
 
         $response->assertCreated()
-            ->assertJsonPath('data.proof.file_id', 'payment-proof-123')
-            ->assertJsonPath('data.proof.url', 'https://ik.imagekit.io/example/payment-proof.jpg');
+            ->assertJsonPath('data.proof.url', 'https://testapp123.ufs.sh/f/payment-proof');
         $this->assertNotNull(Payment::query()->findOrFail($paymentId)->proof_media_id);
         $this->actingAs($user)->getJson("/api/orders/{$order->id}")
             ->assertOk()
             ->assertJsonPath('data.payments.0.id', $paymentId)
-            ->assertJsonPath('data.payments.0.proof.file_id', 'payment-proof-123');
+            ->assertJsonPath('data.payments.0.proof.url', 'https://testapp123.ufs.sh/f/payment-proof');
 
         $this->actingAs($user)->post("/api/payments/{$paymentId}/proof", [
             'proof' => UploadedFile::fake()->image('second.png'),

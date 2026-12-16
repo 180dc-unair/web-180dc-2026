@@ -21,11 +21,9 @@ class ClientController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $isAdmin = $request->user()?->role === 'admin';
-
         $filters = $request->only(['search', 'type', 'is_featured', 'sort', 'direction', 'per_page', 'page']);
 
-        $paginator = $this->clientService->paginate($filters, $isAdmin);
+        $paginator = $this->clientService->paginate($filters);
 
         return response()->json([
             'status' => 'success',

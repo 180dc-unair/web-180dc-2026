@@ -19,6 +19,7 @@ class OrderItemResource extends JsonResource
             'quantity' => (int) $this->quantity,
             'unit_price' => $this->unit_price,
             'total_price' => $this->total_price,
+            'download_url' => $this->downloadUrl(),
             'product' => $this->whenLoaded('product', fn () => $this->product ? [
                 'id' => $this->product->id,
                 'slug' => $this->product->slug,
@@ -36,5 +37,20 @@ class OrderItemResource extends JsonResource
                 ] : null,
             ] : null),
         ];
+    }
+
+    /**
+     * Tautan unduhan produk digital; hanya terisi setelah pesanan dibayar.
+     */
+    private function downloadUrl(): ?string
+    {
+        $order = $this->relationLoaded('order') ? $this->order : null;
+        $product = $this->relationLoaded('product') ? $this->product : null;
+
+        if (! $order || ! $product || $product->type !== 'digital') {
+            return null;
+        }
+
+        return in_array($order->status, ['paid', 'completed'], true) ? $product->digital_file_url : null;
     }
 }

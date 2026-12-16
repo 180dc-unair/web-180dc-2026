@@ -18,7 +18,7 @@ export function SiteFooter() {
     const year = new Date().getFullYear();
 
     return (
-        <footer className="border-t border-white/10 bg-muted-foreground text-white">
+        <footer className="border-t-[3px] border-primary bg-muted-foreground text-white">
             <Container className="flex flex-col gap-16 py-20">
                 <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="flex flex-col gap-8">

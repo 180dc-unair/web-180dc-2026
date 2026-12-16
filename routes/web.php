@@ -11,8 +11,19 @@ Route::get('/login', fn () => Inertia::render('Auth/Login'))->name('auth.login')
 Route::get('/articles', fn () => Inertia::render('Articles/Index'))->name('articles.index');
 Route::get('/articles/{slug}', fn (string $slug) => Inertia::render('Articles/Show', ['slug' => $slug]))->name('articles.show');
 
+Route::get('/about', fn () => Inertia::render('About/Index'))->name('about');
+Route::get('/services', fn () => Inertia::render('Services/Index'))->name('services.index');
+Route::get('/services/{slug}', fn (string $slug) => Inertia::render('Services/Show', ['slug' => $slug]))->name('services.show');
+
 Route::get('/store', fn () => Inertia::render('Store/Index'))->name('store.index');
 Route::get('/store/{slug}', fn (string $slug) => Inertia::render('Store/Show', ['slug' => $slug]))->name('store.show');
+
+Route::get('/cart', fn () => Inertia::render('Cart/Index'))->name('cart.index');
+Route::get('/checkout', fn () => Inertia::render('Checkout/Index'))->name('checkout.index');
+Route::get('/orders', fn () => Inertia::render('Orders/Index'))->name('orders.index');
+Route::get('/orders/{id}', fn (string $id) => Inertia::render('Orders/Show', ['id' => $id]))
+    ->whereUuid('id')
+    ->name('orders.show');
 
 Route::get('/admin/login', [AdminAuthController::class, 'create'])->name('admin.login');
 Route::post('/admin/login', [AdminAuthController::class, 'store'])->name('admin.login.store');
@@ -28,7 +39,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
         ->whereIn('resourceKey', [
             'products', 'product-categories', 'services', 'service-categories',
             'clients', 'articles', 'article-categories',
-            'team-members', 'event-categories', 'events',
+            'team-members', 'team-levels', 'event-categories', 'events',
             'users',
             'payment-methods',
         ])

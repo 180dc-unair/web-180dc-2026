@@ -27,7 +27,9 @@ use App\Repositories\Contracts\ProductCategoryRepositoryInterface;
 use App\Repositories\Contracts\ProductRepositoryInterface;
 use App\Repositories\Contracts\ServiceCategoryRepositoryInterface;
 use App\Repositories\Contracts\ServiceRepositoryInterface;
+use App\Repositories\Contracts\TeamLevelRepositoryInterface;
 use App\Repositories\Contracts\TeamMemberRepositoryInterface;
+use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Repositories\EventCategoryRepository;
 use App\Repositories\EventRepository;
 use App\Repositories\OrderItemRepository;
@@ -39,13 +41,14 @@ use App\Repositories\ProductCategoryRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\ServiceCategoryRepository;
 use App\Repositories\ServiceRepository;
+use App\Repositories\TeamLevelRepository;
 use App\Repositories\TeamMemberRepository;
+use App\Repositories\UserRepository;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use App\Repositories\Contracts\UserRepositoryInterface;
-use App\Repositories\UserRepository;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -57,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ProductCategoryRepositoryInterface::class, ProductCategoryRepository::class);
         $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
         $this->app->bind(ServiceCategoryRepositoryInterface::class, ServiceCategoryRepository::class);
+        $this->app->bind(TeamLevelRepositoryInterface::class, TeamLevelRepository::class);
         $this->app->bind(ArticleCategoryRepositoryInterface::class, ArticleCategoryRepository::class);
         $this->app->bind(ArticleRepositoryInterface::class, ArticleRepository::class);
         $this->app->bind(ArticleCommentRepositoryInterface::class, ArticleCommentRepository::class);

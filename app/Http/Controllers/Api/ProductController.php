@@ -28,6 +28,23 @@ class ProductController extends Controller
 
         $isAdmin = $request->user()?->role === 'admin';
 
+        // `per_page` meminta paginasi (1-100); tanpa parameter ini seluruh daftar dikembalikan seperti sebelumnya.
+        if ($request->query->has('per_page')) {
+            $paginator = $this->productService->paginateProducts($filters, $isAdmin, max(1, min(100, $request->integer('per_page', 12))));
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Products retrieved successfully.',
+                'data' => ProductResource::collection($paginator->items()),
+                'meta' => [
+                    'current_page' => $paginator->currentPage(),
+                    'last_page' => $paginator->lastPage(),
+                    'per_page' => $paginator->perPage(),
+                    'total' => $paginator->total(),
+                ],
+            ]);
+        }
+
         $products = $this->productService->getProducts($filters, $isAdmin);
 
         return response()->json([

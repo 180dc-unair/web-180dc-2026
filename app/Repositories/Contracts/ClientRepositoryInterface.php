@@ -14,7 +14,7 @@ interface ClientRepositoryInterface
     public function allLatest(): Collection;
 
     /** @param array<string, mixed> $filters */
-    public function paginate(array $filters = [], bool $includeAll = false): LengthAwarePaginator;
+    public function paginate(array $filters = []): LengthAwarePaginator;
 
     public function findBySlug(string $slug): ?Client;
 

@@ -46,9 +46,9 @@ class ServiceController extends Controller
         ]);
     }
 
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
-        $service = $this->serviceService->findBySlug($slug);
+        $service = $this->serviceService->findBySlug($slug, $request->user()?->role === 'admin');
 
         if (! $service) {
             return response()->json([

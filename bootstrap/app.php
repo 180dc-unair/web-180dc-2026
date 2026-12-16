@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\IsAdmin;
+use App\Http\Middleware\UseTokenAuthWhenBearerPresent;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,7 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/admin/login');
+        // TLS berakhir di proxy (nginx lokal, edge Vercel): percayai X-Forwarded-* agar URL, redirect, dan cookie Secure memakai https.
+        $middleware->trustProxies(at: '*');
         $middleware->statefulApi();
+        // Harus lebih awal dari middleware stateful Sanctum yang ditambahkan statefulApi().
+        $middleware->api(prepend: [UseTokenAuthWhenBearerPresent::class]);
 
         $middleware->web(append: [
             HandleInertiaRequests::class,

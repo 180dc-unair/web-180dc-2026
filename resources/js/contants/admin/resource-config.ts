@@ -7,6 +7,7 @@ import {
     FolderKanban,
     FolderTree,
     Handshake,
+    Layers,
     Package,
     Tags,
     Users,
@@ -246,6 +247,25 @@ export const resourceConfigs: Record<string, ResourceConfig> = {
         ],
         searchKeys: ['name', 'username', 'email', 'role'],
     },
+    'team-levels': {
+        key: 'team-levels',
+        title: 'Jenjang Tim',
+        singular: 'Level Tim',
+        description: 'Atur jenjang tim (mis. Ketua, Wakil, Department Manager, Staff). Pangkat 1 tampil paling atas.',
+        endpoint: '/api/team-levels',
+        icon: Layers,
+        columns: [
+            { key: 'name', label: 'Nama' },
+            { key: 'rank', label: 'Pangkat' },
+            { key: 'members_count', label: 'Anggota aktif' },
+            { key: 'updated_at', label: 'Diperbarui', type: 'date' },
+        ],
+        fields: [
+            { key: 'name', label: 'Nama level', type: 'text', required: true, placeholder: 'mis. Wakil Ketua' },
+            { key: 'rank', label: 'Pangkat (1 = teratas)', type: 'number', required: true },
+        ],
+        searchKeys: ['name', 'slug'],
+    },
     'team-members': {
         key: 'team-members',
         title: 'Tim',
@@ -255,14 +275,21 @@ export const resourceConfigs: Record<string, ResourceConfig> = {
         icon: UsersRound,
         columns: [
             { key: 'name', label: 'Nama' },
-            { key: 'slug', label: 'Slug' },
-            { key: 'email', label: 'Email' },
+            { key: 'level.name', label: 'Level' },
+            { key: 'position', label: 'Jabatan' },
+            { key: 'department', label: 'Departemen' },
             { key: 'is_active', label: 'Aktif', type: 'boolean' },
-            { key: 'created_at', label: 'Dibuat', type: 'date' },
         ],
         fields: [
             { key: 'name', label: 'Nama', type: 'text', required: true, placeholder: 'Nama lengkap' },
             { key: 'slug', label: 'Slug', type: 'text', required: true, placeholder: 'nama-slug-unik' },
+            {
+                key: 'level_id', label: 'Level (jenjang)', type: 'relation', relationUrl: '/api/team-levels',
+                relationLabel: 'name', source: 'level.id',
+            },
+            { key: 'position', label: 'Jabatan', type: 'text', placeholder: 'mis. Director of Marketing' },
+            { key: 'department', label: 'Departemen', type: 'text', placeholder: 'mis. Marketing' },
+            { key: 'sort_order', label: 'Urutan dalam level', type: 'number' },
             {
                 key: 'image_id', label: 'Foto', type: 'media', source: 'image.id',
                 previewSource: 'image.url', mediaPurpose: 'general', fullWidth: true,

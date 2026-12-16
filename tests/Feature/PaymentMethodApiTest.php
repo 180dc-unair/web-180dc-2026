@@ -16,6 +16,19 @@ class PaymentMethodApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Metode hanya ditawarkan bila gateway-nya terkonfigurasi.
+        config()->set('services.payments.manual', [
+            'bank' => 'BCA',
+            'account_number' => '0000000000',
+            'account_name' => '180DC UJI',
+        ]);
+        config()->set('services.midtrans.server_key', 'test-server-key');
+    }
+
     private function user(): User
     {
         return User::query()->create([
@@ -36,6 +49,38 @@ class PaymentMethodApiTest extends TestCase
             'email' => 'admin-'.Str::random(8).'@example.com',
             'password' => Hash::make('password'),
         ]);
+    }
+
+    public function test_public_list_hides_methods_whose_gateway_is_not_configured(): void
+    {
+        PaymentMethod::query()->create(['name' => 'Manual BCA', 'code' => 'manual_bca', 'gateway' => 'manual', 'is_active' => true]);
+        PaymentMethod::query()->create(['name' => 'Midtrans VA', 'code' => 'midtrans_va_bca', 'gateway' => 'midtrans', 'is_active' => true]);
+
+        $this->getJson('/api/payment-methods')->assertOk()->assertJsonCount(2, 'data');
+
+        config()->set('services.payments.manual', ['bank' => '', 'account_number' => '', 'account_name' => '']);
+        $this->getJson('/api/payment-methods')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.code', 'midtrans_va_bca');
+
+        config()->set('services.midtrans.server_key', '');
+        $this->getJson('/api/payment-methods')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_partially_configured_manual_gateway_is_not_offered(): void
+    {
+        PaymentMethod::query()->create(['name' => 'Manual BCA', 'code' => 'manual_bca', 'gateway' => 'manual', 'is_active' => true]);
+        config()->set('services.payments.manual', ['bank' => 'BCA', 'account_number' => '', 'account_name' => 'X']);
+
+        $this->getJson('/api/payment-methods')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_admin_list_still_shows_unconfigured_methods(): void
+    {
+        PaymentMethod::query()->create(['name' => 'Manual BCA', 'code' => 'manual_bca', 'gateway' => 'manual', 'is_active' => true]);
+        config()->set('services.payments.manual', ['bank' => '', 'account_number' => '', 'account_name' => '']);
+
+        $this->actingAs($this->admin())->getJson('/api/admin/payment-methods')->assertOk()->assertJsonCount(1, 'data');
     }
 
     public function test_public_can_list_only_active_payment_methods(): void

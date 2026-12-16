@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['image_id', 'name', 'slug', 'email', 'linkedin_url', 'instagram_url', 'bio', 'is_active'])]
+#[Fillable(['image_id', 'level_id', 'name', 'slug', 'position', 'department', 'email', 'linkedin_url', 'instagram_url', 'bio', 'is_active', 'sort_order'])]
 class TeamMember extends Model
 {
     use HasUuids;
@@ -17,6 +17,7 @@ class TeamMember extends Model
     {
         return [
             'is_active' => 'boolean',
+            'sort_order' => 'integer',
         ];
     }
 
@@ -33,5 +34,13 @@ class TeamMember extends Model
     public function image(): BelongsTo
     {
         return $this->belongsTo(MediaAsset::class, 'image_id');
+    }
+
+    /**
+     * @return BelongsTo<TeamLevel, $this>
+     */
+    public function level(): BelongsTo
+    {
+        return $this->belongsTo(TeamLevel::class, 'level_id');
     }
 }

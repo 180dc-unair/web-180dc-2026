@@ -28,7 +28,9 @@ class OrderResource extends JsonResource
             'is_expired' => $this->is_expired,
             'paid_at' => $this->paid_at?->toISOString(),
             'expired_at' => $this->expired_at?->toISOString(),
-            'items' => OrderItemResource::collection($this->whenLoaded('items')),
+            'items' => $this->whenLoaded('items', fn () => OrderItemResource::collection(
+                $this->items->each(fn ($item) => $item->setRelation('order', $this->resource)),
+            )),
             'payments' => PaymentResource::collection($this->whenLoaded('payments')),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),

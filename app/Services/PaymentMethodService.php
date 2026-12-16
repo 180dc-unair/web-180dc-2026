@@ -4,22 +4,38 @@ namespace App\Services;
 
 use App\Models\PaymentMethod;
 use App\Repositories\Contracts\PaymentMethodRepositoryInterface;
+use App\Services\Payments\PaymentGatewayFactory;
 use Illuminate\Database\Eloquent\Collection;
+use InvalidArgumentException;
 
 class PaymentMethodService
 {
     public function __construct(
         private readonly PaymentMethodRepositoryInterface $paymentMethodRepository,
+        private readonly PaymentGatewayFactory $gatewayFactory,
     ) {
         //
     }
 
     /**
+     * Active methods whose gateway is configured; methods that would fail on use are not offered.
+     *
      * @return Collection<int, PaymentMethod>
      */
     public function allActive(): Collection
     {
-        return $this->paymentMethodRepository->allActive();
+        return $this->paymentMethodRepository->allActive()
+            ->filter(fn (PaymentMethod $method) => $this->isUsable($method))
+            ->values();
+    }
+
+    private function isUsable(PaymentMethod $method): bool
+    {
+        try {
+            return $this->gatewayFactory->make($method->gateway)->isAvailable();
+        } catch (InvalidArgumentException) {
+            return false;
+        }
     }
 
     /**

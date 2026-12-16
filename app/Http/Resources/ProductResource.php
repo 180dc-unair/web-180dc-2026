@@ -25,7 +25,9 @@ class ProductResource extends JsonResource
             'is_featured' => (bool) $this->is_featured,
             'is_best_seller' => (bool) $this->is_best_seller,
             'sold_count' => (int) $this->sold_count,
-            'digital_file_url' => $this->digital_file_url,
+            // URL berkas digital hanya untuk admin; pembeli menerimanya lewat download_url
+            // pada item pesanan yang sudah dibayar.
+            'digital_file_url' => $this->when($request->user()?->role === 'admin', $this->digital_file_url),
             'category' => $this->whenLoaded('category', fn () => $this->category ? [
                 'id' => $this->category->id,
                 'name' => $this->category->name,

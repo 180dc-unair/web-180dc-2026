@@ -107,7 +107,7 @@ class PaymentRepository implements PaymentRepositoryInterface
         }
 
         if (! empty($filters['order_number'])) {
-            $query->whereHas('order', fn ($q) => $q->where('order_number', 'like', '%'.$filters['order_number'].'%'));
+            $query->whereHas('order', fn ($q) => $q->whereLike('order_number', '%'.$filters['order_number'].'%'));
         }
 
         return $query->paginate($filters['per_page'] ?? 15);

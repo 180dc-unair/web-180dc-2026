@@ -16,7 +16,7 @@ interface ServiceRepositoryInterface
     /** @param array<string, mixed> $filters */
     public function paginate(array $filters = [], bool $includeAll = false): LengthAwarePaginator;
 
-    public function findBySlug(string $slug): ?Service;
+    public function findBySlug(string $slug, bool $includeInactive = false): ?Service;
 
     /**
      * @param array{

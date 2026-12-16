@@ -4,7 +4,6 @@ import type { FilterOption, ProductType } from '@/types/public';
 import { ALL_FILTER_OPTION } from './filters';
 
 export const STORE_HERO = {
-    eyebrow: 'Learning Resources',
     title: '180DC Store',
     tagline: 'learn faster, think sharper',
     description:
@@ -45,6 +44,7 @@ export const MAX_ORDER_QUANTITY = 99;
 
 export const PRODUCT_DETAIL_COPY = {
     buy: 'Beli Sekarang',
+    addToCart: 'Tambah ke Keranjang',
     descriptionTab: 'Deskripsi',
     faqTab: 'FAQ',
     specTitle: 'Detail Produk',
@@ -53,18 +53,18 @@ export const PRODUCT_DETAIL_COPY = {
 };
 
 export const PRODUCT_PURCHASE_NOTES: Record<ProductType, string[]> = {
-    digital: ['Pembayaran via QRIS & transfer bank', 'File dikirim otomatis ke email setelah pembayaran terverifikasi'],
-    physical: ['Pembayaran via QRIS & transfer bank'],
+    digital: ['Pembayaran via transfer bank BCA (manual atau Virtual Account)', 'Berkas dapat diunduh dari halaman pesanan setelah pembayaran terverifikasi'],
+    physical: ['Pembayaran via transfer bank BCA (manual atau Virtual Account)'],
 };
 
 export const PRODUCT_FAQ = [
     {
         question: 'Metode pembayaran apa saja yang tersedia?',
-        answer: 'Pembayaran dapat dilakukan melalui QRIS dan transfer bank.',
+        answer: 'Pembayaran dilakukan melalui transfer bank BCA, baik transfer manual (dengan unggah bukti) maupun Virtual Account BCA.',
     },
     {
         question: 'Kapan saya menerima produk digital?',
-        answer: 'File produk digital dikirim otomatis ke email setelah pembayaran terverifikasi.',
+        answer: 'Setelah pembayaran terverifikasi, tombol unduh muncul di halaman detail pesanan Anda.',
     },
     {
         question: 'Apakah saya perlu akun untuk membeli?',

@@ -15,18 +15,19 @@ type ProductCardProps = {
 
 export function ProductCard({ product, variant = 'default' }: ProductCardProps) {
     const compact = variant === 'compact';
+    const soldOut = product.type === 'physical' && product.stock <= 0;
 
     return (
         <Link
             href={`/store/${product.slug}`}
             className={cn(
                 cardClassName,
-                'group outline-none transition-shadow hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring/50',
+                'group ab ab--hover ab--light outline-none transition-shadow hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring/50',
             )}
         >
             <article>
                 <div className={cn('relative bg-primary/10', compact ? 'h-40 p-4' : 'h-52 p-6')}>
-                    <div className="size-full overflow-hidden rounded-sm bg-muted shadow-xl">
+                    <div className={cn('size-full overflow-hidden rounded-sm bg-muted shadow-xl', soldOut && 'opacity-60')}>
                         {product.image && (
                             <img
                                 src={product.image.url}
@@ -37,6 +38,11 @@ export function ProductCard({ product, variant = 'default' }: ProductCardProps) 
                             />
                         )}
                     </div>
+                    {soldOut && (
+                        <span className="absolute right-4 bottom-3 rounded-full bg-foreground px-3 py-1 text-xs font-bold text-white">
+                            Habis
+                        </span>
+                    )}
                     {compact ? (
                         <span className="absolute top-3 right-3 rounded-full bg-primary px-3 py-1 text-xs font-bold text-white">
                             {formatPrice(product.price)}

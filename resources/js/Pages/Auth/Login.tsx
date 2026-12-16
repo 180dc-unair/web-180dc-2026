@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LOGIN_PAGE } from '@/contants/public/auth';
 import { useLogin } from '@/hooks/public/useAuth';
+import { safeRedirectPath } from '@/lib/url';
 
 const loginSchema = z.object({
     email: z.email('Format email tidak valid.'),
@@ -39,7 +40,7 @@ export default function Login() {
 
     const submit = handleSubmit((data) => {
         login.mutate(data, {
-            onSuccess: () => router.visit('/'),
+            onSuccess: () => router.visit(safeRedirectPath(new URLSearchParams(window.location.search).get('redirect'))),
             onError: (error) => setError('root', { type: 'server', message: error.message }),
         });
     });
@@ -159,7 +160,7 @@ export default function Login() {
 
                         <p className="mt-6 text-center text-sm text-white/90">
                             {LOGIN_PAGE.register.prompt}{' '}
-                            <Link href={LOGIN_PAGE.register.href} className="font-semibold text-primary hover:underline">
+                            <Link href={`${LOGIN_PAGE.register.href}${window.location.search}`} className="font-semibold text-primary hover:underline">
                                 {LOGIN_PAGE.register.label}
                             </Link>
                         </p>

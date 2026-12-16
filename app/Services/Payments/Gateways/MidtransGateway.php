@@ -14,6 +14,11 @@ use Illuminate\Support\Facades\Validator;
 
 class MidtransGateway implements PaymentGatewayInterface
 {
+    public function isAvailable(): bool
+    {
+        return $this->serverKey() !== '';
+    }
+
     public function createPayment(Order $order, Payment $payment, PaymentMethod $method): array
     {
         $serverKey = $this->serverKey();

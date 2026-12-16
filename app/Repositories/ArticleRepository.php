@@ -14,9 +14,9 @@ class ArticleRepository implements ArticleRepositoryInterface
             ->with(['author', 'category', 'thumbnail'])
             ->when(! $includeUnpublished, fn ($query) => $query->where('status', 'published'))
             ->when($search, fn ($query) => $query->where(function ($query) use ($search) {
-                $query->where('title', 'like', "%{$search}%")
-                    ->orWhere('excerpt', 'like', "%{$search}%")
-                    ->orWhere('content', 'like', "%{$search}%");
+                $query->whereLike('title', "%{$search}%")
+                    ->orWhereLike('excerpt', "%{$search}%")
+                    ->orWhereLike('content', "%{$search}%");
             }))
             ->when($categorySlug, fn ($query) => $query->whereHas(
                 'category',

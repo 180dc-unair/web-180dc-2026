@@ -1,23 +1,31 @@
 import { useRef } from 'react';
 import { Check } from 'lucide-react';
+import { SparkleOrnament } from '@/components/public/effects/Ornaments';
 import { LANDING_IMPACT } from '@/contants/public/landing';
 import { useReveal } from '@/hooks/public/useReveal';
 import { Container } from '../layout/Container';
+import { SectionHeader } from './SectionHeader';
 
 export function LandingImpact() {
     const sectionRef = useRef<HTMLElement>(null);
     useReveal(sectionRef);
 
     return (
-        <section ref={sectionRef} className="bg-accent py-16 lg:py-24">
-            <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-                <div className="flex flex-col gap-8">
-                    <h2 data-reveal className="text-3xl font-extrabold text-muted-foreground lg:text-4xl">
-                        {LANDING_IMPACT.title}
-                    </h2>
-                    <ul className="flex flex-col gap-6">
-                        {LANDING_IMPACT.items.map((item) => (
-                            <li key={item.title} data-reveal className="flex gap-4">
+        <section ref={sectionRef} className="relative isolate overflow-hidden bg-accent py-16 lg:py-24">
+            <div aria-hidden="true" className="bg-dots-dark fade-bottom absolute inset-0 -z-10 opacity-40" />
+            <SparkleOrnament className="twinkle absolute top-14 right-[12%] hidden size-6 text-primary lg:block" />
+            <SparkleOrnament className="twinkle absolute bottom-16 left-[6%] hidden size-4 text-primary lg:block [--tw-delay:1.4s]" />
+
+            <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+                <div className="flex flex-col gap-9">
+                    <SectionHeader title={LANDING_IMPACT.title} accent={LANDING_IMPACT.accent} />
+                    <ul className="flex flex-col gap-4">
+                        {LANDING_IMPACT.items.map((item, index) => (
+                            <li
+                                key={item.title}
+                                data-reveal
+                                className="ab ab--hover ab--light flex gap-4 rounded-xl bg-white/70 p-5 backdrop-blur-sm transition-transform hover:translate-x-1 motion-reduce:transition-none"
+                            >
                                 <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-white">
                                     <Check className="size-4" aria-hidden="true" />
                                 </span>
@@ -29,13 +37,13 @@ export function LandingImpact() {
                         ))}
                     </ul>
                 </div>
-                <div data-reveal className="rounded-xl border-2 border-primary bg-card p-4 shadow-sm">
+                <div data-reveal className="ab ab--light rounded-2xl bg-card p-3 shadow-xl [--ab-speed:9s]">
                     <img
                         src={LANDING_IMPACT.image}
                         alt={LANDING_IMPACT.imageAlt}
                         loading="lazy"
                         decoding="async"
-                        className="w-full rounded-lg object-cover"
+                        className="w-full rounded-xl object-cover"
                     />
                 </div>
             </Container>

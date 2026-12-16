@@ -58,7 +58,9 @@ class AdminOrderStatusUpdateTest extends TestCase
 
         $this->actingAs($admin)
             ->patchJson("/api/admin/orders/{$order->id}/status", ['status' => 'completed'])
-            ->assertStatus(422);
+            ->assertStatus(409);
+
+        $this->assertSame('pending', $order->fresh()->status);
     }
 
     public function test_admin_can_cancel_pending_order(): void

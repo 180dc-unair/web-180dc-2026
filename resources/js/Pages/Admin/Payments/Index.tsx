@@ -62,7 +62,7 @@ function errorMessage(error: unknown): string {
 
 export default function AdminPayments() {
     const [searchInput, setSearchInput] = useState('');
-    const [search] = useDebouncedValue(searchInput, 300);
+    const search = useDebouncedValue(searchInput, 300);
     const [status, setStatus] = useState('all');
     const [gateway, setGateway] = useState('all');
     const [page, setPage] = useState(1);

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from '@inertiajs/react';
 import { ArticleCard } from '@/components/public/articles/ArticleCard';
+import { ArticleComments } from '@/components/public/articles/ArticleComments';
 import { RichContent } from '@/components/public/RichContent';
 import { ArticleHeader } from '@/components/public/articles/ArticleHeader';
 import { ArticleTableOfContents } from '@/components/public/articles/ArticleTableOfContents';
@@ -100,6 +101,8 @@ export default function ArticleShow({ slug }: ArticleShowProps) {
                     </Container>
 
                     <AuthorBanner name={article.author?.name ?? AUTHOR_ORGANIZATION} />
+
+                    <ArticleComments slug={slug} />
 
                     {relatedArticles.length > 0 && (
                         <Container className="flex flex-col gap-7 pt-18 pb-22">

@@ -13,15 +13,16 @@ class AdminMediaTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_can_upload_imagekit_media_and_receive_media_asset_id(): void
+    public function test_admin_can_upload_uploadthing_media_and_receive_media_asset_id(): void
     {
-        config()->set('services.imagekit.private_key', 'test-private-key');
-        config()->set('services.imagekit.upload_url', 'https://upload.imagekit.io/api/v1/files/upload');
+        $this->useUploadThingToken();
 
         Http::fake([
-            'https://upload.imagekit.io/*' => Http::response([
-                'fileId' => 'imagekit-file-123',
-                'url' => 'https://ik.imagekit.io/example/cover.jpg',
+            'https://sea1.ingest.uploadthing.com/*' => Http::response([
+                'ufsUrl' => 'https://testapp123.ufs.sh/f/cover-key',
+                'url' => 'https://utfs.io/f/cover-key',
+                'appUrl' => 'https://utfs.io/a/testapp123/cover-key',
+                'fileHash' => 'abc123',
             ], 200),
         ]);
 
@@ -44,15 +45,36 @@ class AdminMediaTest extends TestCase
         $response
             ->assertCreated()
             ->assertJsonPath('status', 'success')
-            ->assertJsonPath('data.file_id', 'imagekit-file-123')
-            ->assertJsonPath('data.url', 'https://ik.imagekit.io/example/cover.jpg');
+            ->assertJsonPath('data.url', 'https://testapp123.ufs.sh/f/cover-key');
 
         $this->assertDatabaseHas('media_assets', [
-            'file_id' => 'imagekit-file-123',
-            'url' => 'https://ik.imagekit.io/example/cover.jpg',
+            'url' => 'https://testapp123.ufs.sh/f/cover-key',
         ]);
 
         Http::assertSentCount(1);
+    }
+
+    public function test_media_upload_reports_unconfigured_uploadthing(): void
+    {
+        Http::fake();
+
+        $admin = User::query()->create([
+            'role' => 'admin',
+            'name' => 'Unconfigured Admin',
+            'username' => 'unconfigured-admin',
+            'email' => 'unconfigured@example.com',
+            'password' => Hash::make('password'),
+        ]);
+
+        $this->actingAs($admin)
+            ->post('/api/admin/media', [
+                'file' => UploadedFile::fake()->image('cover.png'),
+                'purpose' => 'articles',
+            ], ['Accept' => 'application/json'])
+            ->assertStatus(503)
+            ->assertJsonPath('status', 'error');
+
+        Http::assertNothingSent();
     }
 
     public function test_media_upload_requires_an_admin_and_valid_image(): void

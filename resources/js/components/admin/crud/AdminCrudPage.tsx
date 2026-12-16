@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Plus, Search } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,7 @@ import { DeleteDialog } from './DeleteDialog';
 
 export function AdminCrudPage({ config }: { config: ResourceConfig }) {
     const [searchInput, setSearchInput] = useState('');
-    const [search, setSearch] = useDebouncedValue(searchInput, 300);
+    const search = useDebouncedValue(searchInput, 300);
     const [formOpen, setFormOpen] = useState(false);
     const [selected, setSelected] = useState<AdminRecord | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<AdminRecord | null>(null);
@@ -25,6 +26,7 @@ export function AdminCrudPage({ config }: { config: ResourceConfig }) {
     const { rows, meta, isLoading, isError, isFetching, isSuccess, refetch } =
         useResourceQuery(config, search, page);
 
+    const queryClient = useQueryClient();
     const deleteMutation = useDeleteResource(config);
     const toggleMutation = useToggleResource(config);
 
@@ -46,6 +48,13 @@ export function AdminCrudPage({ config }: { config: ResourceConfig }) {
                 setDeleteTarget(null);
             },
         });
+    };
+
+    // ResourceForm menyimpan lewat service langsung (bukan hook mutasi), jadi daftar dan dropdown relasi disegarkan di sini.
+    const handleSaved = (message: string) => {
+        setFeedback(message);
+        void queryClient.invalidateQueries({ queryKey: ['admin', 'resource', config.key] });
+        void queryClient.invalidateQueries({ queryKey: ['admin', 'relation', config.endpoint] });
     };
 
     const handleToggle = (record: AdminRecord, field: string) => {
@@ -114,7 +123,7 @@ export function AdminCrudPage({ config }: { config: ResourceConfig }) {
                 record={selected}
                 open={formOpen}
                 onOpenChange={setFormOpen}
-                onSaved={setFeedback}
+                onSaved={handleSaved}
             />
 
             <DeleteDialog

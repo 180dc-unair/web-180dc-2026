@@ -5,22 +5,22 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UploadMediaRequest;
 use App\Http\Resources\MediaAssetResource;
-use App\Services\ImageKitMediaService;
+use App\Services\UploadThingMediaService;
 use Illuminate\Http\JsonResponse;
 use Throwable;
 
 class AdminMediaController extends Controller
 {
     public function __construct(
-        private readonly ImageKitMediaService $mediaService,
+        private readonly UploadThingMediaService $mediaService,
     ) {}
 
     public function store(UploadMediaRequest $request): JsonResponse
     {
-        if (! config('services.imagekit.private_key')) {
+        if (! $this->mediaService->isConfigured()) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'ImageKit belum dikonfigurasi pada server.',
+                'message' => 'UploadThing belum dikonfigurasi pada server.',
                 'data' => null,
             ], 503);
         }

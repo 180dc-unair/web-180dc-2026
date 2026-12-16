@@ -8,7 +8,7 @@ export const ANNOUNCEMENT_TEXT = 'Empowering Change Through Strategic Consulting
 export const MAIN_NAV_LINKS: NavLink[] = [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
-    { label: 'Services', href: '/#services' },
+    { label: 'Services', href: '/services' },
     { label: 'Articles', href: '/articles' },
     { label: 'Store', href: '/store' },
 ];
@@ -27,7 +27,7 @@ export const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
         links: [
             { label: 'Our Mission', href: '/about' },
             { label: 'Team Members', href: '/about#team' },
-            { label: 'Global Partners', href: '/#partners' },
+            { label: 'Global Partners', href: '/about#partners' },
             { label: 'Privacy Policy', href: '/privacy-policy' },
         ],
     },
@@ -35,7 +35,7 @@ export const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
         title: 'Quick Links',
         links: [
             { label: 'Case Studies', href: '/articles' },
-            { label: 'Services', href: '/#services' },
+            { label: 'Services', href: '/services' },
             { label: 'Articles', href: '/articles' },
             { label: 'Contact Us', href: '/contact' },
         ],

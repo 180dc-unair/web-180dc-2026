@@ -10,6 +10,13 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
+        // Akun demo ini memakai password yang diketahui publik; jangan pernah dibuat di production.
+        if (app()->isProduction()) {
+            $this->command?->warn('UserSeeder dilewati di production: akun demo memakai password default.');
+
+            return;
+        }
+
         $password = Hash::make('password');
 
         User::query()->firstOrCreate(

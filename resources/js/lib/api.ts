@@ -1,3 +1,5 @@
+import type { ListResult, PageMeta } from '@/types/public';
+
 export async function fetchJson<T>(
     url: string,
     options: RequestInit = {},
@@ -87,4 +89,17 @@ export async function deleteJson<T>(
             ...(headers || {}),
         },
     });
+}
+
+/**
+ * GET daftar publik yang mempertahankan `meta` paginasi dari backend (total, halaman, dst).
+ */
+export async function fetchList<T>(url: string): Promise<ListResult<T>> {
+    const response = await fetchJson<{ data: T[]; meta?: PageMeta }>(url);
+    const items = Array.isArray(response.data) ? response.data : [];
+
+    return {
+        items,
+        meta: response.meta ?? { current_page: 1, last_page: 1, per_page: items.length, total: items.length },
+    };
 }

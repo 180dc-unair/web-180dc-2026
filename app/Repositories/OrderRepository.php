@@ -59,7 +59,7 @@ class OrderRepository implements OrderRepositoryInterface
             ->where('user_id', $userId)
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status)
             )
-            ->when($filters['search'] ?? null, fn ($q, $search) => $q->where('order_number', 'like', "%{$search}%")
+            ->when($filters['search'] ?? null, fn ($q, $search) => $q->whereLike('order_number', "%{$search}%")
             )
             ->when(
                 $filters['sort'] ?? null,
@@ -79,8 +79,8 @@ class OrderRepository implements OrderRepositoryInterface
             ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status)
             )
             ->when($filters['search'] ?? null, fn ($q, $search) => $q->where(function ($q) use ($search) {
-                $q->where('order_number', 'like', "%{$search}%")
-                    ->orWhere('customer_email', 'like', "%{$search}%");
+                $q->whereLike('order_number', "%{$search}%")
+                    ->orWhereLike('customer_email', "%{$search}%");
             })
             )
             ->when(

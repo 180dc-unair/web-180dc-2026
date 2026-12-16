@@ -27,7 +27,7 @@ class PaymentService
         private readonly OrderRepositoryInterface $orderRepository,
         private readonly ProductRepositoryInterface $productRepository,
         private readonly PaymentGatewayFactory $gatewayFactory,
-        private readonly ImageKitMediaService $mediaService,
+        private readonly UploadThingMediaService $mediaService,
     ) {
         //
     }
@@ -164,7 +164,7 @@ class PaymentService
     public function uploadProof(Payment $payment, UploadedFile $proof): Payment
     {
         $this->assertProofUploadable($payment);
-        abort_unless(config('services.imagekit.private_key'), 503, 'Payment proof upload is not configured.');
+        abort_unless($this->mediaService->isConfigured(), 503, 'Payment proof upload is not configured.');
 
         try {
             $media = $this->mediaService->upload($proof, 'payment-proofs');

@@ -280,7 +280,10 @@ class OrderService
             $orderNumber = $this->orderNumberService->generate();
 
             try {
-                return $this->orderRepository->create(array_merge($data, ['order_number' => $orderNumber]));
+                // Savepoint per percobaan: PostgreSQL menandai seluruh transaksi luar gagal setelah satu pelanggaran unik.
+                return DB::transaction(
+                    fn () => $this->orderRepository->create(array_merge($data, ['order_number' => $orderNumber])),
+                );
             } catch (QueryException $exception) {
                 $isOrderNumberCollision = $exception instanceof UniqueConstraintViolationException
                     && $this->orderRepository->findByOrderNumber($orderNumber);

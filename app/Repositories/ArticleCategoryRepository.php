@@ -11,7 +11,7 @@ class ArticleCategoryRepository implements ArticleCategoryRepositoryInterface
     public function allLatest(?string $search = null): Collection
     {
         return ArticleCategory::query()
-            ->when($search, fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when($search, fn ($query) => $query->whereLike('name', "%{$search}%"))
             ->latest()
             ->get();
     }

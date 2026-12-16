@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\ProductCategoryController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ServiceCategoryController;
 use App\Http\Controllers\Api\ServiceController;
+use App\Http\Controllers\Api\TeamLevelController;
 use App\Http\Controllers\Api\TeamMemberController;
 use App\Http\Controllers\Api\WebhookController;
 use Illuminate\Support\Facades\Route;
@@ -178,6 +179,15 @@ Route::middleware(['auth:sanctum', 'throttle:30,1'])->group(function () {
 
 Route::middleware(['auth:sanctum', 'admin', 'throttle:30,1'])->group(function () {
     Route::patch('/article-comments/{articleComment}/moderate', [ArticleCommentController::class, 'moderate']);
+});
+
+// Team Levels (jenjang tim: ketua, wakil, department manager, staff, dst.)
+Route::get('/team-levels', [TeamLevelController::class, 'index'])->middleware('throttle:60,1');
+
+Route::middleware(['auth:sanctum', 'admin', 'throttle:30,1'])->group(function () {
+    Route::post('/team-levels', [TeamLevelController::class, 'store']);
+    Route::patch('/team-levels/{teamLevel}', [TeamLevelController::class, 'update']);
+    Route::delete('/team-levels/{teamLevel}', [TeamLevelController::class, 'destroy']);
 });
 
 // Team Members

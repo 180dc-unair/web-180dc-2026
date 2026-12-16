@@ -14,7 +14,7 @@ class ProductCategoryRepository implements ProductCategoryRepositoryInterface
     public function allLatest(?string $search = null): Collection
     {
         return ProductCategory::query()
-            ->when($search, fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->when($search, fn ($q) => $q->whereLike('name', "%{$search}%"))
             ->orderBy('sort_order')
             ->latest()
             ->get();

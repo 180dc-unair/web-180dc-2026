@@ -1,4 +1,4 @@
-import { getAdminData, sendAdminData } from '@/lib/admin-api';
+import { getAdminData, getAdminList, sendAdminData } from '@/lib/admin-api';
 
 export type AdminPaymentMethod = {
     id: string;
@@ -62,7 +62,7 @@ export const paymentsService = {
         if (params?.per_page) query.set('per_page', String(params.per_page));
         if (params?.page) query.set('page', String(params.page));
         const qs = query.size > 0 ? `?${query.toString()}` : '';
-        return getAdminData<AdminPaymentListPayload>(`/api/admin/payments${qs}`);
+        return getAdminList<AdminPayment>(`/api/admin/payments${qs}`);
     },
 
     show(paymentId: string): Promise<AdminPayment> {
