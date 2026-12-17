@@ -31,6 +31,7 @@ import { useServiceCategories, useServices } from "@/hooks/public/useServices";
 import { useStaggerIn } from "@/hooks/public/useStaggerIn";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { cn } from "@/lib/utils";
+import { ServicesHero } from "../../components/public/services/ServiceHero";
 
 const ALL = "all";
 
@@ -116,38 +117,7 @@ export default function ServicesIndex() {
 
     return (
         <PublicLayout title="Services">
-            <ImmersiveHero
-                {...SERVICES_HERO}
-                tone="primary"
-                wave="text-background"
-                actions={
-                    <>
-                        <button
-                            type="button"
-                            onClick={() => pick(ALL)}
-                            className={cn(
-                                buttonVariants(),
-                                "group h-12 gap-2 rounded-full bg-white px-9 text-sm font-semibold text-primary shadow-lg shadow-black/10 hover:bg-white/90",
-                            )}
-                        >
-                            Browse Services
-                            <ArrowRight
-                                className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-                                aria-hidden="true"
-                            />
-                        </button>
-                        <Link
-                            href="/about"
-                            className={cn(
-                                buttonVariants({ variant: "outline" }),
-                                "ab ab--hover ab--on-primary h-12 rounded-full border-white/40 bg-white/5 px-9 text-sm font-semibold text-white backdrop-blur-sm hover:bg-white/10 hover:text-white",
-                            )}
-                        >
-                            About Us
-                        </Link>
-                    </>
-                }
-            />
+            <ServicesHero onBrowse={() => pick(ALL)} /> 
 
             <section
                 ref={listRef}
