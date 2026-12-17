@@ -157,7 +157,7 @@ export function ResourceForm({ config, record, open, onOpenChange, onSaved }: Re
                                         <Textarea
                                             id={fieldId}
                                             rows={4}
-                                            placeholder={resourceField.placeholder}
+                                            placeholder={resourceField.placeholder ?? `Tulis ${resourceField.label.toLowerCase()}...`}
                                             {...register(resourceField.key)}
                                             aria-invalid={Boolean(error)}
                                         />
@@ -169,7 +169,7 @@ export function ResourceForm({ config, record, open, onOpenChange, onSaved }: Re
                                             type={resourceField.type === 'password' ? 'password' : resourceField.type}
                                             step={resourceField.type === 'number' ? 'any' : undefined}
                                             autoComplete={resourceField.type === 'password' ? 'new-password' : undefined}
-                                            placeholder={resourceField.placeholder}
+                                            placeholder={resourceField.placeholder ?? `Masukkan ${resourceField.label.toLowerCase()}`}
                                             {...register(resourceField.key)}
                                             aria-invalid={Boolean(error)}
                                         />

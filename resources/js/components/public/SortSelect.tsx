@@ -17,7 +17,9 @@ export function SortSelect({ options, value, onChange }: SortSelectProps) {
                 className="h-10 shrink-0 gap-2.5 rounded-sm border-border bg-background px-5 text-sm data-[size=default]:h-10"
             >
                 <span className="text-muted-foreground/85">Sort:</span>
-                <SelectValue className="font-semibold text-muted-foreground">{selected?.label}</SelectValue>
+                <SelectValue placeholder="Sort" className="font-semibold text-muted-foreground">
+                    {selected?.label}
+                </SelectValue>
             </SelectTrigger>
             <SelectContent>
                 {options.map((option) => (

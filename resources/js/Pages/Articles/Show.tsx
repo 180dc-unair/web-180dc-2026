@@ -60,7 +60,11 @@ export default function ArticleShow({ slug }: ArticleShowProps) {
     );
 
     return (
-        <PublicLayout title={article?.title ?? 'Article'}>
+        <PublicLayout
+            title={article?.title ?? 'Article'}
+            description={article?.excerpt ?? 'Artikel dan insight konsultasi dari 180DC UNAIR.'}
+            type="article"
+        >
             {articleQuery.isPending && <ArticleDetailSkeleton />}
 
             {articleQuery.isError && (

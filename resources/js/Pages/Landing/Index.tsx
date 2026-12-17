@@ -11,7 +11,10 @@ import { PublicLayout } from '@/components/public/layout/PublicLayout';
 
 export default function LandingPage() {
     return (
-        <PublicLayout title="180DC UNAIR">
+        <PublicLayout
+            title="180DC UNAIR"
+            description="180 Degrees Consulting UNAIR adalah organisasi konsultan mahasiswa Universitas Airlangga yang membantu nonprofit, social enterprise, dan UMKM di Surabaya."
+        >
             <LandingHero />
             <LandingStats />
             <LandingAbout />

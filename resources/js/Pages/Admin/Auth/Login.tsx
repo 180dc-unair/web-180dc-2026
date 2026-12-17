@@ -109,7 +109,8 @@ export default function AdminLogin() {
                                             id="password"
                                             type={showPassword ? 'text' : 'password'}
                                             autoComplete="current-password"
-                                            className="h-11 px-10 text-black"
+                                            placeholder="Masukkan password"
+                                            className="h-11 px-10 text-black placeholder:text-black/40"
                                             {...register('password')}
                                             aria-invalid={Boolean(errors.password)}
                                         />

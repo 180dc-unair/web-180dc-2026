@@ -53,4 +53,4 @@ ENV PORT=80 \
     LOG_CHANNEL=stderr \
     QUEUE_CONNECTION=sync
 USER www-data
-CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
+CMD ["./docker/vercel-entrypoint.sh"]

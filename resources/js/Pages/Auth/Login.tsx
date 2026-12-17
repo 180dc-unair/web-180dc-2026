@@ -48,7 +48,11 @@ export default function Login() {
     const { hero, form } = LOGIN_PAGE;
 
     return (
-        <PublicLayout title="Sign In">
+        <PublicLayout
+            title="Sign In"
+            description="Masuk ke akun 180DC UNAIR untuk mengakses konten anggota, riwayat pesanan, dan fitur konsultasi."
+            noindex
+        >
             <section className="grid lg:min-h-[calc(100vh-12rem)] lg:grid-cols-2">
                 <div className="relative hidden items-center overflow-hidden lg:flex">
                     <img src={hero.image} alt="" decoding="async" className="absolute inset-0 size-full object-cover" />
@@ -109,6 +113,7 @@ export default function Login() {
                                         id="password"
                                         type={showPassword ? 'text' : 'password'}
                                         autoComplete="current-password"
+                                        placeholder={form.passwordPlaceholder}
                                         className={`${inputClassName} px-11`}
                                         aria-invalid={Boolean(errors.password)}
                                         {...register('password')}

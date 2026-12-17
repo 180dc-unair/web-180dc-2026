@@ -1,12 +1,12 @@
 import { useMemo, useRef, type ComponentProps } from 'react';
 import { EmptyState } from '@/components/public/EmptyState';
 import { FilterChips } from '@/components/public/FilterChips';
+import { LandingPartners } from '@/components/public/landing/LandingPartners';
 import { Container } from '@/components/public/layout/Container';
 import { PublicLayout } from '@/components/public/layout/PublicLayout';
 import { PageHero } from '@/components/public/PageHero';
 import { PaginationNav } from '@/components/public/PaginationNav';
 import { SortSelect } from '@/components/public/SortSelect';
-import { PartnerLogos } from '@/components/public/store/PartnerLogos';
 import { ProductCard, ProductCardSkeleton } from '@/components/public/store/ProductCard';
 import { Button } from '@/components/ui/button';
 import { ALL_FILTER_OPTION } from '@/contants/public/filters';
@@ -78,7 +78,10 @@ export default function StoreIndex() {
     };
 
     return (
-        <PublicLayout title="Store">
+        <PublicLayout
+            title="Store"
+            description="Merchandise dan produk resmi 180DC UNAIR: casebook, toolkit konsultasi, apparel, dan perlengkapan lainnya."
+        >
             <PageHero {...STORE_HERO} tone="secondary" />
 
             <Container className="flex flex-col gap-4.5 pt-9 pb-7">
@@ -150,7 +153,7 @@ export default function StoreIndex() {
                 )}
             </Container>
 
-            <PartnerLogos />
+            <LandingPartners />
         </PublicLayout>
     );
 }

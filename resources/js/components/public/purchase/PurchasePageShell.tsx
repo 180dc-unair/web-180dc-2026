@@ -8,12 +8,22 @@ type PurchasePageShellProps = PropsWithChildren<{
     title: string;
     heading?: string;
     description?: string;
+    metaDescription?: string;
+    noindex?: boolean;
     breadcrumb: BreadcrumbEntry[];
 }>;
 
-export function PurchasePageShell({ title, heading, description, breadcrumb, children }: PurchasePageShellProps) {
+export function PurchasePageShell({
+    title,
+    heading,
+    description,
+    metaDescription,
+    noindex = true,
+    breadcrumb,
+    children,
+}: PurchasePageShellProps) {
     return (
-        <PublicLayout title={title}>
+        <PublicLayout title={title} description={metaDescription ?? description} noindex={noindex}>
             <Container className="flex flex-col gap-8 pt-10 pb-20">
                 <PageBreadcrumb items={breadcrumb} />
                 <div className="flex flex-col gap-2">

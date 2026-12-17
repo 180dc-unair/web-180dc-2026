@@ -197,7 +197,10 @@ export default function ProductShow({ slug }: ProductShowProps) {
     );
 
     return (
-        <PublicLayout title={product?.title ?? 'Product'}>
+        <PublicLayout
+            title={product?.title ?? 'Product'}
+            description={product?.short_description ?? 'Produk resmi 180DC UNAIR.'}
+        >
             {productQuery.isPending && <ProductDetailSkeleton />}
 
             {productQuery.isError && (

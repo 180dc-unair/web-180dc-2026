@@ -138,6 +138,7 @@ export default function CheckoutIndex() {
                             <Input
                                 id="customer_name"
                                 autoComplete="name"
+                                placeholder="Nama lengkap Anda"
                                 className="h-11"
                                 aria-invalid={Boolean(errors.customer_name)}
                                 aria-describedby={errors.customer_name ? 'customer_name-error' : undefined}
@@ -156,6 +157,7 @@ export default function CheckoutIndex() {
                                 id="customer_email"
                                 type="email"
                                 autoComplete="email"
+                                placeholder="nama@email.com"
                                 className="h-11"
                                 aria-invalid={Boolean(errors.customer_email)}
                                 aria-describedby={errors.customer_email ? 'customer_email-error' : undefined}
@@ -173,6 +175,7 @@ export default function CheckoutIndex() {
                             <Textarea
                                 id="notes"
                                 rows={4}
+                                placeholder="Instruksi tambahan untuk pesanan (opsional)"
                                 aria-invalid={Boolean(errors.notes)}
                                 aria-describedby={errors.notes ? 'notes-error' : undefined}
                                 {...register('notes')}

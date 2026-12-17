@@ -32,7 +32,7 @@ class PaymentApiTest extends TestCase
         Config::set('services.payments.manual', [
             'bank' => 'BCA',
             'account_number' => '1234567890',
-            'account_name' => '180DC Uniar',
+            'account_name' => '180DC Unair',
         ]);
     }
 

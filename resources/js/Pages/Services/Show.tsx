@@ -31,7 +31,10 @@ export default function ServiceShow({ slug }: ServiceShowProps) {
     const Icon = service ? serviceIcon(service) : null;
 
     return (
-        <PublicLayout title={service?.title ?? 'Service'}>
+        <PublicLayout
+            title={service?.title ?? 'Service'}
+            description={service?.short_description ?? 'Layanan konsultasi pro-bono 180DC UNAIR untuk nonprofit, social enterprise, dan UMKM.'}
+        >
             {service ? (
                 <ImmersiveHero
                     title={service.title}

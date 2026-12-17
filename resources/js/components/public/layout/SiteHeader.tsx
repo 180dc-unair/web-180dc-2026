@@ -61,8 +61,6 @@ export function SiteHeader() {
 
     useSessionValidation();
 
-    // Header berubah menjadi pil melayang setelah scroll. Ambang masuk dan keluar berbeda (histeresis)
-    // agar tidak berkedip di sekitar batas, dan pembaruan digabung per frame.
     useEffect(() => {
         let frame = 0;
 

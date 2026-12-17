@@ -19,7 +19,10 @@ import { cn } from "@/lib/utils";
 
 export default function AboutIndex() {
     return (
-        <PublicLayout title="About">
+        <PublicLayout
+            title="About"
+            description="Kenali 180 Degrees Consulting UNAIR: misi, nilai, tim, dan jejaring global 180 Degrees Consulting di Surabaya, Jawa Timur."
+        >
             <ImmersiveHero
                 {...ABOUT_HERO}
                 tone="secondary"

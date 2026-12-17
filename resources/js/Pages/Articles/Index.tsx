@@ -76,7 +76,10 @@ export default function ArticlesIndex() {
     };
 
     return (
-        <PublicLayout title="Articles">
+        <PublicLayout
+            title="Articles"
+            description="Insight, studi kasus, dan perspektif konsultasi dari 180DC UNAIR tentang bisnis, dampak sosial, dan pengembangan mahasiswa."
+        >
             <PageHero {...ARTICLES_HERO} />
 
             <Container className="flex flex-col gap-4 py-8 md:flex-row md:items-start md:justify-between">

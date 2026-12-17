@@ -61,10 +61,11 @@ type PasswordFieldProps = {
     label: string;
     autoComplete: string;
     error?: string;
+    placeholder?: string;
     registration: UseFormRegisterReturn;
 };
 
-function PasswordField({ id, label, autoComplete, error, registration }: PasswordFieldProps) {
+function PasswordField({ id, label, autoComplete, error, placeholder, registration }: PasswordFieldProps) {
     const [visible, setVisible] = useState(false);
 
     return (
@@ -78,6 +79,7 @@ function PasswordField({ id, label, autoComplete, error, registration }: Passwor
                 id={id}
                 type={visible ? 'text' : 'password'}
                 autoComplete={autoComplete}
+                placeholder={placeholder}
                 className={`${inputClassName} px-11`}
                 aria-invalid={Boolean(error)}
                 {...registration}
@@ -125,7 +127,11 @@ export default function Register() {
     const { hero, form, terms } = REGISTER_PAGE;
 
     return (
-        <PublicLayout title="Create Account">
+        <PublicLayout
+            title="Create Account"
+            description="Buat akun 180DC UNAIR untuk bergabung dengan komunitas, mengakses materi konsultasi, dan melacak pesanan."
+            noindex
+        >
             <section className="grid lg:min-h-[calc(100vh-12rem)] lg:grid-cols-2">
                 <div className="relative hidden items-center overflow-hidden lg:flex">
                     <img src={hero.image} alt="" decoding="async" className="absolute inset-0 size-full object-cover" />
@@ -224,6 +230,7 @@ export default function Register() {
                                 label={form.passwordLabel}
                                 autoComplete="new-password"
                                 error={errors.password?.message}
+                                placeholder={form.passwordPlaceholder}
                                 registration={register('password')}
                             />
 
@@ -232,6 +239,7 @@ export default function Register() {
                                 label={form.confirmLabel}
                                 autoComplete="new-password"
                                 error={errors.password_confirmation?.message}
+                                placeholder={form.confirmPlaceholder}
                                 registration={register('password_confirmation')}
                             />
 

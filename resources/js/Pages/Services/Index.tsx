@@ -116,7 +116,10 @@ export default function ServicesIndex() {
     };
 
     return (
-        <PublicLayout title="Services">
+        <PublicLayout
+            title="Services"
+            description="Layanan konsultasi pro-bono 180DC UNAIR untuk nonprofit, social enterprise, dan UMKM: strategi bisnis, riset pasar, dan pengukuran dampak."
+        >
             <ServicesHero onBrowse={() => pick(ALL)} /> 
 
             <section

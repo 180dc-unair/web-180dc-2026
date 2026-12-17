@@ -6,9 +6,8 @@ import { createInertiaApp } from '@inertiajs/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Provider } from 'react-redux';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { formatPageTitle } from '@/lib/seo';
 import { store } from '@/store';
-
-const appName = import.meta.env.VITE_APP_NAME || '180DC Uniar';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -23,7 +22,7 @@ const queryClient = new QueryClient({
 const pages = import.meta.glob<{ default: React.ComponentType }>('./Pages/**/*.tsx');
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => formatPageTitle(title),
     resolve: async (name) => {
         const loadPage = pages[`./Pages/${name}.tsx`];
 
