@@ -147,16 +147,6 @@ export default function ServicesIndex() {
                         </Link>
                     </>
                 }
-                aside={
-                    catalog.isError ? undefined : (
-                        <ServicesOrbit
-                            total={catalog.data?.meta.total ?? null}
-                            pending={catalog.isPending}
-                            categories={tabs.filter((tab) => tab.value !== ALL)}
-                            onPick={pick}
-                        />
-                    )
-                }
             />
 
             <section

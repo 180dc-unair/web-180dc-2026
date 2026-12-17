@@ -45,10 +45,6 @@ type ImmersiveHeroProps = {
     wave?: string;
 };
 
-/**
- * Hero halaman dalam, selapis dengan hero Home: tekstur titik, orb cahaya, ornamen, dan parallax
- * saat scroll (GSAP; dilewati pada reduced motion). Hanya memakai token warna yang sudah ada.
- */
 export function ImmersiveHero({ title, accent, tagline, description, tone = 'primary', actions, aside, globe = false, decoration, illustration, wave }: ImmersiveHeroProps) {
     const sectionRef = useRef<HTMLElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
