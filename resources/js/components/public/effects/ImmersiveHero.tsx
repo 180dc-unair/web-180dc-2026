@@ -43,6 +43,7 @@ type ImmersiveHeroProps = {
     illustration?: HeroImage;
     /** Kelas `text-*` (warna seksi berikutnya) untuk tepi bergelombang di dasar hero; tanpa nilai = tepi lurus. */
     wave?: string;
+    
 };
 
 export function ImmersiveHero({ title, accent, tagline, description, tone = 'primary', actions, aside, globe = false, decoration, illustration, wave }: ImmersiveHeroProps) {
