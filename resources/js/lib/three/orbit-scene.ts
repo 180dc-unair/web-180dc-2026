@@ -23,6 +23,7 @@ import {
     SpriteMaterial,
     SRGBColorSpace,
     TorusGeometry,
+    Vector2,
     Vector3,
     WebGLRenderer,
     WireframeGeometry,
@@ -901,7 +902,7 @@ export function createOrbitScene(
         if (
             width === cssWidth &&
             height === cssHeight &&
-            renderer.getSize(new Vector3()).x === width
+            renderer.getSize(new Vector2()).x === width
         ) {
             return;
         }

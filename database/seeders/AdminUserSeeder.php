@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Hash;
  *   ADMIN_EMAIL=... ADMIN_PASSWORD=... [ADMIN_NAME=...] [ADMIN_USERNAME=...] \
  *     php artisan db:seed --class=AdminUserSeeder --force
  *
- * Akun yang sudah ada tidak diubah (password tidak ditimpa).
+ * Akun yang sudah ada tidak diubah (password tidak ditimpa), kecuali
+ * ADMIN_UPDATE_PASSWORD=true diberikan secara eksplisit.
  */
 class AdminUserSeeder extends Seeder
 {
@@ -40,8 +41,19 @@ class AdminUserSeeder extends Seeder
             ],
         );
 
-        $this->command?->info($user->wasRecentlyCreated
-            ? "Admin {$email} dibuat."
-            : "Admin {$email} sudah ada; tidak diubah.");
+        if ($user->wasRecentlyCreated) {
+            $this->command?->info("Admin {$email} dibuat.");
+
+            return;
+        }
+
+        if (filter_var(env('ADMIN_UPDATE_PASSWORD'), FILTER_VALIDATE_BOOLEAN)) {
+            $user->update(['password' => Hash::make($password)]);
+            $this->command?->info("Password admin {$email} diperbarui.");
+
+            return;
+        }
+
+        $this->command?->info("Admin {$email} sudah ada; tidak diubah.");
     }
 }

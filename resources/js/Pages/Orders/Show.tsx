@@ -129,6 +129,11 @@ export default function OrderShow({ id }: OrderShowProps) {
                                     </li>
                                 );
                             })}
+                            {(order.items ?? []).length === 0 && (
+                                <li className="py-6 text-center text-sm text-muted-foreground">
+                                    Tidak ada item pada pesanan ini.
+                                </li>
+                            )}
                         </ul>
                         <div className="flex justify-between gap-4 border-t border-border pt-4 text-base">
                             <span className="font-semibold text-foreground">Total</span>

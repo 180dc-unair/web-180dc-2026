@@ -3,7 +3,15 @@
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
-use Laravel\Sanctum\Sanctum;
+
+// Host aplikasi selalu dianggap stateful, seberapa pun isi SANCTUM_STATEFUL_DOMAINS.
+// Tanpa ini, sesi web yang valid tetap ditolak oleh guard API (401 Unauthenticated).
+$statefulDomains = array_filter(array_map('trim', explode(',', (string) env('SANCTUM_STATEFUL_DOMAINS', ''))));
+$appHost = parse_url((string) env('APP_URL', ''), PHP_URL_HOST);
+
+if ($appHost) {
+    $statefulDomains[] = $appHost;
+}
 
 return [
 
@@ -18,11 +26,9 @@ return [
     |
     */
 
-    'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
-        Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
+    'stateful' => array_values(array_unique(array_merge(
+        explode(',', 'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1'),
+        $statefulDomains,
     ))),
 
     /*

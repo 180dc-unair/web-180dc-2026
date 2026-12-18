@@ -25,8 +25,8 @@ Route::get('/orders/{id}', fn (string $id) => Inertia::render('Orders/Show', ['i
     ->whereUuid('id')
     ->name('orders.show');
 
-Route::get('/admin/login', [AdminAuthController::class, 'create'])->name('admin.login');
-Route::post('/admin/login', [AdminAuthController::class, 'store'])->name('admin.login.store');
+// Satu pintu masuk untuk semua peran; admin diarahkan ke panel setelah login.
+Route::redirect('/admin/login', '/login');
 Route::get('/register', fn () => Inertia::render('Auth/Register'))->name('auth.register');
 
 Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {

@@ -42,6 +42,8 @@ function formatDate(value: string): string {
 
 export default function AdminDashboard() {
     const summary = useDashboardSummary();
+    const activity = summary.data?.activity ?? [];
+    const hasActivity = activity.some((day) => day.articles > 0 || day.comments > 0);
 
     return (
         <AdminLayout title="Dashboard" description="Ringkasan aktivitas dan konten 180DC UNAIR">
@@ -80,9 +82,9 @@ export default function AdminDashboard() {
                                             <div className="grid size-10 place-items-center rounded-xl bg-black/5 text-black"><Icon className="size-5" /></div>
                                             <ArrowRight className="size-4 text-black/40 transition-transform group-hover:translate-x-1 group-hover:text-black" />
                                         </div>
-                                        {summary.isLoading ? <Skeleton className="mt-5 h-9 w-20" /> : <p className="mt-5 text-3xl font-bold text-black">{values?.total ?? 0}</p>}
+                                        {summary.isLoading ? <Skeleton className="mt-5 h-9 w-20" /> : <p className="mt-5 text-3xl font-bold text-black">{summary.isError ? '–' : values?.total ?? 0}</p>}
                                         <p className="mt-1 text-sm font-medium text-black">{metric.label}</p>
-                                        <p className="mt-1 text-xs text-black/55">{detail ?? 0} {metric.detailLabel}</p>
+                                        <p className="mt-1 text-xs text-black/55">{summary.isError ? '–' : detail ?? 0} {metric.detailLabel}</p>
                                     </CardContent>
                                 </Card>
                             </Link>
@@ -98,9 +100,20 @@ export default function AdminDashboard() {
                     <CardContent>
                         {summary.isLoading ? (
                             <Skeleton className="h-72 w-full" />
+                        ) : summary.isError || !hasActivity ? (
+                            <div className="flex h-72 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-black/15 px-6 text-center">
+                                <p className="text-sm font-semibold text-black/70">
+                                    {summary.isError ? 'Aktivitas tidak dapat dimuat' : 'Belum ada aktivitas'}
+                                </p>
+                                <p className="max-w-sm text-xs text-black/50">
+                                    {summary.isError
+                                        ? 'Ringkasan aktivitas gagal diambil dari server. Muat ulang halaman untuk mencoba lagi.'
+                                        : 'Artikel dan komentar baru akan muncul di grafik ini setelah ada data.'}
+                                </p>
+                            </div>
                         ) : (
                             <ChartContainer config={activityChartConfig} className="h-72 w-full">
-                                <BarChart accessibilityLayer data={summary.data?.activity ?? []} margin={{ left: 4, right: 4 }}>
+                                <BarChart accessibilityLayer data={activity} margin={{ left: 4, right: 4 }}>
                                     <CartesianGrid vertical={false} />
                                     <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={10} />
                                     <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
@@ -135,7 +148,7 @@ export default function AdminDashboard() {
                                                 <TableCell className="whitespace-nowrap text-black/55">{formatDate(article.created_at)}</TableCell>
                                             </TableRow>
                                         ))}
-                                        {!summary.data?.recent.articles.length && <TableRow><TableCell colSpan={3} className="h-28 text-center text-black/55">Belum ada artikel.</TableCell></TableRow>}
+                                        {!summary.data?.recent.articles.length && <TableRow><TableCell colSpan={3} className="h-28 text-center text-black/55">{summary.isError ? 'Data artikel tidak tersedia.' : 'Belum ada artikel.'}</TableCell></TableRow>}
                                     </TableBody>
                                 </Table>
                             )}
@@ -164,7 +177,7 @@ export default function AdminDashboard() {
                                                 <TableCell className="text-right text-black">{new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(Number(order.total_amount))}</TableCell>
                                             </TableRow>
                                         ))}
-                                        {!summary.data?.recent.orders?.length && <TableRow><TableCell colSpan={3} className="h-28 text-center text-black/55">Belum ada pesanan.</TableCell></TableRow>}
+                                        {!summary.data?.recent.orders?.length && <TableRow><TableCell colSpan={3} className="h-28 text-center text-black/55">{summary.isError ? 'Data pesanan tidak tersedia.' : 'Belum ada pesanan.'}</TableCell></TableRow>}
                                     </TableBody>
                                 </Table>
                             )}
@@ -194,7 +207,7 @@ export default function AdminDashboard() {
                                     </div>
                                 </div>
                             ))}
-                            {!summary.isLoading && !summary.data?.recent.comments.length && <p className="py-8 text-center text-sm text-black/55">Belum ada komentar.</p>}
+                            {!summary.isLoading && !summary.data?.recent.comments.length && <p className="py-8 text-center text-sm text-black/55">{summary.isError ? 'Data komentar tidak tersedia.' : 'Belum ada komentar.'}</p>}
                         </CardContent>
                     </Card>
                 </section>

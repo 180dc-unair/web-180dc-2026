@@ -12,7 +12,7 @@ class IsAdmin
     {
         if (! $request->user()) {
             if (! $request->expectsJson()) {
-                return redirect()->route('admin.login');
+                return redirect('/login');
             }
 
             return response()->json([

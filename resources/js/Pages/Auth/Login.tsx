@@ -40,7 +40,14 @@ export default function Login() {
 
     const submit = handleSubmit((data) => {
         login.mutate(data, {
-            onSuccess: () => router.visit(safeRedirectPath(new URLSearchParams(window.location.search).get('redirect'))),
+            onSuccess: (result) => {
+                if (result.user.role === 'admin') {
+                    router.visit('/admin');
+                    return;
+                }
+
+                router.visit(safeRedirectPath(new URLSearchParams(window.location.search).get('redirect')));
+            },
             onError: (error) => setError('root', { type: 'server', message: error.message }),
         });
     });

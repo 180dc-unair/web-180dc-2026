@@ -77,8 +77,20 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
     }
 
-    public function boot(): void
+    public function boot(Request $request): void
     {
+        // Host aplikasi sendiri selalu stateful untuk Sanctum, terlepas dari isi
+        // SANCTUM_STATEFUL_DOMAINS/APP_URL (mis. perbedaan www dan non-www).
+        // Tanpa ini, sesi web yang valid ditolak guard API dan panel admin tidak
+        // bisa memuat data.
+        config([
+            'sanctum.stateful' => array_values(array_unique(array_filter([
+                ...config('sanctum.stateful', []),
+                $request->getHost(),
+                $request->getHttpHost(),
+            ]))),
+        ]);
+
         RateLimiter::for('auth-credential', function (Request $request) {
             $identifier = Str::lower((string) $request->input('email')).'|'.$request->ip();
 

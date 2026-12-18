@@ -73,6 +73,11 @@ export function ServicesOverview({
                         </li>
                     );
                 })}
+                {!pending && categories.length === 0 && (
+                    <li className="rounded-xl border border-dashed border-white/25 px-4 py-6 text-center text-sm text-white/75">
+                        Belum ada kategori layanan.
+                    </li>
+                )}
             </ul>
         </aside>
     );

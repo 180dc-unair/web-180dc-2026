@@ -6,6 +6,7 @@ import { FeaturedArticleCard } from '@/components/public/articles/FeaturedArticl
 import { LANDING_ARTICLES } from '@/contants/public/landing';
 import { useArticles } from '@/hooks/public/useArticles';
 import { useReveal } from '@/hooks/public/useReveal';
+import { cn } from '@/lib/utils';
 import { Container } from '../layout/Container';
 import { SectionHeader } from './SectionHeader';
 
@@ -43,17 +44,19 @@ export function LandingArticles() {
                 )}
 
                 {featured && (
-                    <div className="grid gap-10 lg:grid-cols-3">
-                        <div data-reveal className="lg:col-span-2">
+                    <div className={cn('grid gap-10', sideArticles.length > 0 && 'lg:grid-cols-3')}>
+                        <div data-reveal className={cn(sideArticles.length > 0 && 'lg:col-span-2')}>
                             <FeaturedArticleCard article={featured} variant="stacked" />
                         </div>
-                        <ul className="flex flex-col gap-6">
-                            {sideArticles.map((article) => (
-                                <li key={article.id} data-reveal>
-                                    <ArticleCard article={article} variant="compact" />
-                                </li>
-                            ))}
-                        </ul>
+                        {sideArticles.length > 0 && (
+                            <ul className="flex flex-col gap-6">
+                                {sideArticles.map((article) => (
+                                    <li key={article.id} data-reveal>
+                                        <ArticleCard article={article} variant="compact" />
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
                     </div>
                 )}
             </Container>

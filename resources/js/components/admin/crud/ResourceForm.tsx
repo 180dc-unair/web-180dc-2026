@@ -141,7 +141,8 @@ export function ResourceForm({ config, record, open, onOpenChange, onSaved }: Re
                     <div className="grid gap-5 sm:grid-cols-2">
                         {config.fields.map((resourceField) => {
                             const relationIndex = relationFields.findIndex((item) => item.key === resourceField.key);
-                            const relationOptions = relationIndex >= 0 ? relationQueries[relationIndex]?.data ?? [] : [];
+                            const relationQuery = relationIndex >= 0 ? relationQueries[relationIndex] : undefined;
+                            const relationOptions = relationQuery?.data ?? [];
                             const fieldError = errors[resourceField.key];
                             const error = typeof fieldError?.message === 'string' ? fieldError.message : '';
                             const fieldId = `${config.key}-${resourceField.key}`;
@@ -260,6 +261,15 @@ export function ResourceForm({ config, record, open, onOpenChange, onSaved }: Re
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         <SelectItem value="__none__">Tanpa {resourceField.label.toLowerCase()}</SelectItem>
+                                                        {relationQuery?.isPending && (
+                                                            <SelectItem value="__loading__" disabled>Memuat pilihan…</SelectItem>
+                                                        )}
+                                                        {relationQuery?.isError && (
+                                                            <SelectItem value="__error__" disabled>Pilihan gagal dimuat</SelectItem>
+                                                        )}
+                                                        {relationQuery?.isSuccess && relationOptions.length === 0 && (
+                                                            <SelectItem value="__empty__" disabled>Belum ada data {resourceField.label.toLowerCase()}</SelectItem>
+                                                        )}
                                                         {relationOptions.map((option) => (
                                                             <SelectItem key={option.id} value={String(option.id)}>
                                                                 {String(option[resourceField.relationLabel ?? 'name'])}

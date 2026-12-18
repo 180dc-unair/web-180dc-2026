@@ -9,6 +9,7 @@ use App\Http\Resources\UserResource;
 use App\Services\AuthService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -35,6 +36,13 @@ class AuthController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         $result = $this->authService->login($request->validated());
+
+        // Panel admin memakai sesi web, bukan token. Halaman /login adalah satu-satunya
+        // pintu masuk, jadi admin juga dibuatkan sesi web di sini (jika request stateful).
+        if ($result['user']->role === 'admin' && $request->hasSession()) {
+            Auth::guard('web')->login($result['user'], $request->boolean('remember'));
+            $request->session()->regenerate();
+        }
 
         return response()->json([
             'status' => 'success',

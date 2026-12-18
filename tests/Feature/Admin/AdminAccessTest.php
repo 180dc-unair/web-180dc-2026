@@ -19,19 +19,17 @@ class AdminAccessTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('Landing/Index', false));
     }
 
-    public function test_guest_can_open_admin_login_page(): void
+    public function test_admin_login_page_redirects_to_public_login(): void
     {
-        $this->get('/admin/login')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Admin/Auth/Login', false));
+        $this->get('/admin/login')->assertRedirect('/login');
     }
 
     public function test_guest_is_redirected_from_admin_dashboard(): void
     {
-        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/admin')->assertRedirect('/login');
     }
 
-    public function test_admin_can_login_and_open_dashboard_api(): void
+    public function test_admin_can_login_through_public_login_and_open_dashboard_api(): void
     {
         $admin = User::query()->create([
             'role' => 'admin',
@@ -41,11 +39,13 @@ class AdminAccessTest extends TestCase
             'password' => Hash::make('password'),
         ]);
 
-        $this->post('/admin/login', [
+        // Satu halaman login untuk semua peran: admin juga mendapat sesi web.
+        // Referer menandakan request berasal dari frontend (Sanctum stateful), seperti browser.
+        $this->withHeader('referer', 'http://localhost/login')->postJson('/api/auth/login', [
             'email' => $admin->email,
             'password' => 'password',
             'remember' => true,
-        ])->assertRedirect('/admin');
+        ])->assertOk()->assertJsonPath('data.user.role', 'admin');
 
         $this->assertAuthenticatedAs($admin);
         $this->assertNotNull($admin->fresh()?->remember_token);
@@ -76,12 +76,11 @@ class AdminAccessTest extends TestCase
             'password' => Hash::make('password'),
         ]);
 
-        $this->from('/admin/login')->post('/admin/login', [
+        // Login publik tetap berhasil untuk user biasa, tetapi tidak membuka panel admin.
+        $this->postJson('/api/auth/login', [
             'email' => $user->email,
             'password' => 'password',
-        ])->assertSessionHasErrors('email');
-
-        $this->assertGuest();
+        ])->assertOk()->assertJsonPath('data.user.role', 'user');
 
         $this->actingAs($user)
             ->get('/admin')

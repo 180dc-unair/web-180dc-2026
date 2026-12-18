@@ -110,7 +110,7 @@ export function ResourceTable({
                     {rows.length === 0 && (
                         <TableRow>
                             <TableCell colSpan={config.columns.length + 1} className="h-32 text-center text-black/55">
-                                Belum ada data yang sesuai.
+                                Belum ada {config.title.toLowerCase()} yang sesuai.
                             </TableCell>
                         </TableRow>
                     )}

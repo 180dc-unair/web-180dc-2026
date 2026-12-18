@@ -17,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo('/admin/login');
+        $middleware->redirectGuestsTo('/login');
         // TLS berakhir di proxy (nginx lokal, edge Vercel): percayai X-Forwarded-* agar URL, redirect, dan cookie Secure memakai https.
         $middleware->trustProxies(at: '*');
         $middleware->statefulApi();
