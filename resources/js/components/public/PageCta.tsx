@@ -77,13 +77,6 @@ export function PageCta({
                     />
 
                     <div className="mx-auto flex max-w-3xl flex-col items-center gap-6">
-                        <div
-                            data-reveal
-                            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold tracking-[0.18em] text-white/90 backdrop-blur-sm"
-                        >
-                            <span className="size-2 animate-pulse rounded-full bg-emerald-200 shadow-[0_0_12px_rgba(167,243,208,0.9)]" />
-                            LET'S WORK TOGETHER
-                        </div>
 
                         <h2
                             data-reveal
